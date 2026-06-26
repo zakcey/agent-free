@@ -1,0 +1,13 @@
+{
+  "name": "openclaw-agent-swarm",
+  "version": "1.0.0",
+  "description": "OpenClaw Agent Swarm — 一人开发团队工作流编排",
+  "scripts": {
+    "test": "echo \"Use .clawdbot/run-agent.ps1 to start tasks\"",
+    "check": "powershell .clawdbot/check-agents.ps1"
+  },
+  "dependencies": {
+    "playwright": "^1.52.0",
+    "nodemailer": "^6.9.0"
+  }
+}
