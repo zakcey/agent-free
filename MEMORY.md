@@ -34,8 +34,15 @@
 - **定时任务**：
   - ~~「AI新闻早报推送」~~ 已停用（2026-06-24，不稳定且 web_search 中文时效性差）
   - 「AI日报」每天 19:45 发当天 AI 领域资讯，改用 RSS 源抓取（IT之家、OSChina、InfoQ、雷锋网）+ web_search 补充，分【模型/产品】【行业/应用】【政策/监管】三类，纯文本，每条附来源链接
+  - 「Agent Swarm 健康检查」每 10 分钟跑 `.clawdbot/check-agents.ps1`，检查 worktree + PR + mergeable 状态
   - delivery.mode 都是 `none`（只发邮件，不投递聊天）
 - **ClawHub**：已启用（openclaw.json `clawhub.enabled: true`）
+- **Gitee 仓库**：`https://gitee.com/microscopic-marveler/openclaw-big.git`，私有，Token `67cd99f245f96dd0706ca9371c33d48d`
+- **Agent Swarm**（一人开发团队）：
+  - 架构：OpenClaw 编排 + Codex CLI (`codex exec`) 编码 + git worktree 隔离 + Gitee API PR 管理
+  - 核心脚本：`.clawdbot/run-agent.ps1`（spawn agent） / `.clawdbot/check-agents.ps1`（健康检查） / `.clawdbot/gitee-api.ps1`（Gitee API 封装）
+  - Codex 使用方法：`codex exec "prompt" --dangerously-bypass-approvals-and-sandbox`（非交互模式，避免 stdin is not a terminal）
+  - 2026-06-26 端到端验证通过：`run-agent.ps1` → Codex 写 README → 提交推送 → Gitee API 创建 PR #1 → `check-agents.ps1` 检查 → 合并清理
 - **飞书 Webhook 通知规则**（PR 就绪时触发）：
   - 触发条件：CI ✅ + 3 个 code review ✅ + UI 改动时有截图
   - 仅通知 "definition of done"，不通知中间状态
