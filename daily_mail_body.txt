@@ -1,0 +1,96 @@
+🤖 模型/产品
+──────────────────────
+• Anthropic 发布 Claude Tag，让 AI 以团队成员身份加入 Slack
+  https://www.oschina.net/news/466760
+  Claude 以团队成员身份加入 Slack，可 @ 协作
+
+• xAI 悄然上线 Grok Build 0.1 0616，智能超越 Grok 4.3
+  https://www.oschina.net/news/466730/grok-build-0-1-06-16
+  定价激进的新一代测试版，未做任何正式公告
+
+• 马斯克官宣"Starmind"，规划 100 万颗卫星入轨
+  https://www.oschina.net/news/466647
+  轨道 AI 数据中心项目，依托卫星集群提供 AI 算力
+
+• 千问开源发布 Qwen-AgentWorld：首个原生语言世界模型
+  https://www.oschina.net/news/466541
+  七大领域单一模型覆盖，环境建模贯穿全流程
+
+• 豆包专业版正式上线，标准套餐连续包月 68 元
+  https://www.oschina.net/news/466434
+  基于豆包 2.1 系列大模型，支持可执行 Agent 任务
+
+• 阿里 QoderWork 推"峰谷 Token"，夜间 Qwen3.7 低至 2 折
+  https://www.leiphone.com/category/industrynews/fnvQGe0cc0EAX1bK.html
+  国内首个 Agent 产品上线峰谷 Token 计价
+
+• 360 发布"中国版 Mythos"图龙锋，AI 漏洞自动化挖掘智能体
+  https://www.leiphone.com/category/industrynews/t81MR1roNriefQ6v.html
+  已累计挖掘漏洞 3432 个，具备 Mythos 同等能力
+
+• 宇树科技 R1 机器人降价至 2.99 万元起，现货发售
+  https://www.ithome.com/0/968/145.htm
+  直降 1 万元，消费级入门人形机器人
+
+• Anthropic 详解 Claude 如何构建自主执行框架
+  https://www.infoq.cn/article/DYIUw7abCW7ZYI1OER9i
+  解释 Claude 任务规划与异步执行的框架设计
+
+• Spring AI 2.0 正式发布
+  https://www.infoq.cn/article/Jpi5XBmoO8smLYSyaD9t
+  Spring 生态的重要 AI 框架迎来 2.0 大版本
+
+• 软件工程领域 LLM 驱动的自迭代知识引擎
+  https://my.oschina.net/u/3874284/blog/19708698
+  面向代码场景，嵌入企业工具链的知识管理引擎
+
+
+📰 行业/应用
+──────────────────────
+• 大量企业 Agent 死在原型阶段，AWS 储瑞松：Agent 工程是关键
+  https://www.infoq.cn/article/zod9SeNbe75T8YtrIcEC
+  企业 Agent 从原型到落地的工程化挑战
+
+• 比亚迪李柯：希望每个展厅都部署"机器销售"
+  https://www.ithome.com/0/968/153.htm
+  计划未来一两年实现机器人销售顾问实际应用
+
+• Meta 内部 AI 训练计划因数据泄露暂停：追踪员工却被泄露数据
+  https://www.oschina.net/news/466567
+  记录员工键盘鼠标操作训练 AI 的项目引发反弹
+
+• Meta 叫停用员工训练 AI：员工怒骂高管，士气崩溃
+  https://www.infoq.cn/article/puuuQ3qD8AKrP5AmBGfk
+  私聊与绩效数据被全公司"围观"后紧急终止
+
+• 美团陶雪璇：大众点评明确反对和抵制 AI 评价
+  https://www.ithome.com/0/968/146.htm
+  直言 AI 评价"不应出现在社区公告板上"
+
+• 蚂蚁集团副总裁确认出席 AICon 上海站，分享百灵 2.6
+  https://www.infoq.cn/article/hG1Rz8KImMfgLirwscPv
+  百灵 2.6 系统协同设计及面临的挑战
+
+• 算力情报局 Vol.12：B300 被大厂扫货、AI 芯片上市转机
+  https://www.leiphone.com/category/chips/B9OrnyYJ8xX88loZ.html
+  大厂直接签约抢数千台 B300，AI 芯片估值冲万亿
+
+• 中科曙光 ParaStor F9000 包揽 IO500 双榜冠军
+  https://www.ithome.com/0/968/152.htm
+  刷新全球存储性能纪录，支撑大模型训练超一年
+
+
+📋 政策/监管
+──────────────────────
+• 360 周鸿祎发起"磐石之盾"安全协作计划
+  https://www.leiphone.com/category/industrynews/t81MR1roNriefQ6v.html
+  将 AI 安全能力开放给信创及关键基础设施单位
+
+• 360 预警：AI 让漏洞发现规模化，中国需建立自主安全体系
+  https://www.leiphone.com/category/industrynews/t81MR1roNriefQ6v.html
+  周鸿祎称 Mythos 已形成降维打击，呼吁行业协作防御
+
+
+──────────────────────
+📊 本次日报共采集 22 条，来源：IT之家、OSChina、InfoQ、雷锋网
+（搜索引擎补充因 bot 检测暂时跳过，所有内容均来自 RSS 源）
