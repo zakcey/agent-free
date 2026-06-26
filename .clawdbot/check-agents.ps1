@@ -186,5 +186,14 @@ if ($issuesFound -gt 0) {
     Write-Host "⚠ $issuesFound issue(s) detected" -ForegroundColor Red
 }
 
+# Sync to canvas dashboard
+$CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-swarm-data.json"
+try {
+    Copy-Item $Registry $CanvasDataPath -Force -ErrorAction Stop
+    Write-Host "[DASHBOARD] Data synced to canvas" -ForegroundColor DarkGray
+} catch {
+    Write-Host "[DASHBOARD] Sync failed: $_" -ForegroundColor DarkGray
+}
+
 Write-Host "=== Check complete ===" -ForegroundColor Cyan
 exit $issuesFound

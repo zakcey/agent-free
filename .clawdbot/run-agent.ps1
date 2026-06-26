@@ -118,6 +118,13 @@ Write-Host "Worktree: $WorktreeDir"
 Write-Host "Branch:   $Branch"
 Write-Host ""
 
+# Sync to canvas dashboard
+$CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-swarm-data.json"
+try {
+    Copy-Item $RegistryPath $CanvasDataPath -Force -ErrorAction Stop
+    Write-Host "[DASHBOARD] Data synced to canvas" -ForegroundColor DarkGray
+} catch {}
+
 return @{
     TaskName = $TaskName
     Worktree = $WorktreeDir
