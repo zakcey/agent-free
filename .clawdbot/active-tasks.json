@@ -1,17 +1,17 @@
 ﻿{
     "tasks":  [
                   {
-                      "id":  "smoke-test",
-                      "task":  "smoke-test",
-                      "description":  "Test agent spawn with worktree",
+                      "id":  "add-readme",
+                      "task":  "add-readme",
+                      "description":  "Create a comprehensive README.md for this OpenClaw project",
                       "agent":  "codex",
-                      "branch":  "feature/smoke-test",
+                      "branch":  "feature/add-readme",
                       "base":  "master",
-                      "worktree":  "C:\\Users\\SZ1021016\\Documents\\Codex\\2026-06-18\\files-mentioned-by-the-user-codex-2\\openclaw-workspace\\.worktrees\\smoke-test",
+                      "worktree":  "C:\\Users\\SZ1021016\\Documents\\Codex\\2026-06-18\\files-mentioned-by-the-user-codex-2\\openclaw-workspace\\.worktrees\\add-readme",
                       "stack":  "Node.js, Python, PowerShell",
-                      "status":  "running",
-                      "started":  "2026-06-26T03:35:37Z",
-                      "pr":  null,
+                      "status":  "pr_created",
+                      "started":  "2026-06-26T03:35:56Z",
+                      "pr":  1,
                       "attempts":  0,
                       "maxAttempts":  3
                   }
