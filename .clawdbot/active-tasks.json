@@ -9,11 +9,12 @@
                       "base":  "master",
                       "worktree":  "C:\\Users\\SZ1021016\\Documents\\Codex\\2026-06-18\\files-mentioned-by-the-user-codex-2\\openclaw-workspace\\.worktrees\\add-readme",
                       "stack":  "Node.js, Python, PowerShell",
-                      "status":  "pr_created",
+                      "status":  "done",
                       "started":  "2026-06-26T03:35:56Z",
                       "pr":  1,
                       "attempts":  0,
-                      "maxAttempts":  3
+                      "maxAttempts":  3,
+                      "completed":  "2026-06-26T11:41:02Z"
                   }
               ]
 }
