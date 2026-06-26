@@ -1,33 +1,71 @@
-# run-agent.ps1 - Spawn a coding agent with git worktree isolation
-# Usage: .\run-agent.ps1 -TaskName "add-dark-mode" -Description "Add dark mode"
+# run-agent.ps1 - Spawn a coding agent with git worktree isolation (multi-repo)
+# Usage: .\run-agent.ps1 -TaskName "add-dark-mode" -Description "Add dark mode" [-RepoUrl "..."] [-RepoName "..."]
+
 param(
     [Parameter(Mandatory)] [string]$TaskName,
     [Parameter(Mandatory)] [string]$Description,
     [string]$Base = "master",
-    [string]$Agent = "codex"
+    [string]$Agent = "codex",
+    [string]$RepoUrl = "",          # Git URL for target project repo
+    [string]$RepoName = ""          # Short name, derived from URL if blank
 )
 
 $ErrorActionPreference = "Continue"
 $ScriptDir = Split-Path $PSCommandPath -Parent
-$RepoRoot = Resolve-Path "$ScriptDir\.."
-$WorktreeDir = "$RepoRoot\.worktrees\$TaskName"
+
+# ─ Determine target repository ─
+$defaultRepoUrl = "https://gitee.com/microscopic-marveler/openclaw-big.git"
+$defaultRepoName = "openclaw-big"
+if (-not $RepoUrl) {
+    $RepoUrl = $defaultRepoUrl
+    $RepoName = $defaultRepoName
+}
+if (-not $RepoName) {
+    # Extract repo name from URL: .../owner/repo.git -> repo
+    $RepoName = ($RepoUrl -split '/')[-1] -replace '\.git$', ''
+}
+
+# Worktrees go OUTSIDE any clone, in a shared pool
+$WorktreePool = "$ScriptDir\..\.worktrees"
+if (-not (Test-Path $WorktreePool)) { New-Item -ItemType Directory -Path $WorktreePool -Force | Out-Null }
+$WorktreeDir = "$WorktreePool\$RepoName-$TaskName"
 $Branch = "feature/$TaskName"
-$Registry = "$ScriptDir\active-tasks.json"
-$Timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+
+# Clone/update target repo
+$TargetRepo = "$ScriptDir\..\.repos\$RepoName"
+$needsClone = -not (Test-Path "$TargetRepo\.git")
+
+if ($needsClone) {
+    Write-Host "[REPO] Cloning $RepoUrl into $TargetRepo ..." -ForegroundColor Gray
+    git clone $RepoUrl $TargetRepo 2>&1 | Out-Null
+}
+
+Push-Location $TargetRepo
+git fetch origin $Base 2>$null
+Pop-Location
 
 . "$ScriptDir\gitee-api.ps1"
 
-Write-Host "=== Clawdbot Agent Spawner (Windows) ===" -ForegroundColor Cyan
+# Parse owner/repo from URL for Gitee API
+$apiOwner, $apiRepo = "", ""
+if ($RepoUrl -match "gitee\.com/([^/]+)/([^/]+?)(\.git)?$") {
+    $apiOwner = $matches[1]
+    $apiRepo = $matches[2]
+}
+
+$Registry = "$ScriptDir\active-tasks.json"
+$Timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+
+Write-Host "=== Clawdbot Agent Spawner ===" -ForegroundColor Cyan
 Write-Host "Task:       $TaskName"
+Write-Host "Repo:       $apiOwner/$apiRepo ($RepoUrl)"
 Write-Host "Branch:     $Branch (from $Base)"
 Write-Host "Agent:      $Agent"
 Write-Host "Worktree:   $WorktreeDir"
 
 # 1. Create git worktree
-Push-Location $RepoRoot
+Push-Location $TargetRepo
 try {
-    git fetch origin $Base 2>$null
-
     if (Test-Path $WorktreeDir) {
         Write-Host "Removing stale worktree..." -ForegroundColor Yellow
         git worktree remove "$WorktreeDir" --force 2>$null
@@ -35,7 +73,6 @@ try {
 
     $result = git worktree add "$WorktreeDir" -b $Branch "origin/$Base" 2>&1
     if ($LASTEXITCODE -ne 0) {
-        # Git writes normal output to stderr on Windows, retry with local base
         if (-not (Test-Path "$WorktreeDir")) {
             git worktree add "$WorktreeDir" -b $Branch $Base 2>&1 | Out-Null
         }
@@ -65,6 +102,10 @@ $taskEntry = [ordered]@{
     agent       = $Agent
     branch      = $Branch
     base        = $Base
+    repoUrl     = $RepoUrl
+    repoName    = $RepoName
+    apiOwner    = $apiOwner
+    apiRepo     = $apiRepo
     worktree    = $WorktreeDir
     stack       = $stackStr
     status      = "running"
@@ -104,7 +145,7 @@ GIT RULES:
 DELIVERABLES:
 1. Working code in $WorktreeDir
 2. Commits pushed to origin/$Branch
-3. Create PR on Gitee (microscopic-marveler/openclaw-big)
+3. Create PR on Gitee ($apiOwner/$apiRepo)
 
 CONSTRAINTS:
 - Focus on the task only
@@ -121,7 +162,7 @@ Write-Host ""
 # Sync to canvas dashboard
 $CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-swarm-data.json"
 try {
-    Copy-Item $RegistryPath $CanvasDataPath -Force -ErrorAction Stop
+    Copy-Item $Registry $CanvasDataPath -Force -ErrorAction Stop
     Write-Host "[DASHBOARD] Data synced to canvas" -ForegroundColor DarkGray
 } catch {}
 
@@ -134,4 +175,5 @@ return @{
     Branch   = $Branch
     Prompt   = $PROMPT
     Stack    = $stackStr
+    RepoName = $RepoName
 }
