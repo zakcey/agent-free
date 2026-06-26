@@ -1,1 +1,47 @@
-{"tasks":[{"id":"countdown-timer","task":"countdown-timer","description":"Native countdown timer: input target datetime, real-time display days/hours/minutes/seconds remaining. When countdown reaches zero display 'Time is up'. Pure HTML/CSS/JS single file.","agent":"codex","branch":"feature/countdown-timer","base":"master","repoUrl":"https://gitee.com/microscopic-marveler/openclaw-big.git","repoName":"openclaw-big","apiOwner":"microscopic-marveler","apiRepo":"openclaw-big","worktree":"C:\\Users\\SZ1021016\\Documents\\Codex\\2026-06-18\\files-mentioned-by-the-user-codex-2\\openclaw-workspace\\.worktrees\\countdown-timer","stack":"generic","status":"done","started":"2026-06-26T12:00:00Z","pr":2,"completed":"2026-06-26T12:05:00Z","attempts":1,"maxAttempts":3}]}
+{
+  "tasks": [
+    {
+      "id": "countdown-timer",
+      "task": "countdown-timer",
+      "description": "Native countdown timer. Pure HTML/CSS/JS single file.",
+      "agent": "codex",
+      "branch": "feature/countdown-timer",
+      "base": "master",
+      "repoUrl": "https://gitee.com/microscopic-marveler/openclaw-big.git",
+      "repoName": "openclaw-big",
+      "apiOwner": "microscopic-marveler",
+      "apiRepo": "openclaw-big",
+      "status": "done",
+      "started": "2026-06-26T12:00:00Z",
+      "pr": 2,
+      "completed": "2026-06-26T12:05:00Z",
+      "attempts": 1,
+      "maxAttempts": 3,
+      "prUrl": "https://gitee.com/microscopic-marveler/openclaw-big/pulls/2",
+      "progress": {
+        "stage": "",
+        "message": "",
+        "percent": 0,
+        "timestamp": "",
+        "logLines": []
+      }
+    },
+    {
+      "id": "number",
+      "task": "number",
+      "description": "帮我实现一个控制台版本的‘猜数字’小游戏，电脑随机生成 1-100 的数字，玩家输入猜测，提示大了或小了，猜中后显示尝试次数。”",
+      "agent": "codex",
+      "branch": "feature/number",
+      "base": "master",
+      "repoUrl": "",
+      "repoName": "openclaw-big",
+      "apiOwner": "microscopic-marveler",
+      "apiRepo": "openclaw-big",
+      "status": "spawn",
+      "started": "2026-06-26T12:26:40.521Z",
+      "pr": null,
+      "attempts": 0,
+      "maxAttempts": 3
+    }
+  ]
+}

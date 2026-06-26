@@ -1,4 +1,4 @@
-# agent-log.ps1 — Real-time Codex output capturer + task progress updater
+# agent-log.ps1 �?Real-time Codex output capturer + task progress updater
 # Called by run-agent.ps1 after spawning worktree, before running Codex
 
 param(
@@ -105,7 +105,7 @@ function Invoke-CodexAgent {
     }
 
     try {
-        Write-Progress -Stage "coding" -Message "Codex 开始执行..." -Percent 10
+        Write-Progress -Stage "coding" -Message "Codex 开始执�?.." -Percent 10
         $process.Start() | Out-Null
         $process.BeginOutputReadLine()
         $process.BeginErrorReadLine()

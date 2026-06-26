@@ -1,10 +1,10 @@
-# update-dashboard.ps1 â€” Regenerate agent-swarm-dashboard.html with live task + log data
+# update-dashboard.ps1 â€?Regenerate agent-free-dashboard.html with live task + log data
 param([switch]$Force)
 
 $Workspace = Resolve-Path "$PSScriptRoot\.."
 $RegistryPath = "$PSScriptRoot\active-tasks.json"
 $TemplatePath = "$PSScriptRoot\dashboard-template.html"
-$OutputPath = "$Workspace\agent-swarm-dashboard.html"
+$OutputPath = "$Workspace\agent-free-dashboard.html"
 $LogDir = "$Workspace\.agent-logs"
 
 # Read current task data

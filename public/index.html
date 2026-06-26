@@ -3,300 +3,395 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Swarm Dashboard Pro</title>
+<title>Agent Free 控制台</title>
 <style>
   :root {
     --bg: #0d1117;
     --panel: #161b22;
-    --line: #30363d;
+    --border: #30363d;
+    --border-s: #21262d;
     --text: #c9d1d9;
     --muted: #8b949e;
     --dim: #484f58;
     --blue: #58a6ff;
-    --blue-strong: #1f6feb;
+    --blue2: #1f6feb;
     --green: #3fb950;
     --yellow: #d29922;
     --red: #f85149;
+    --purple: #bc8cff;
   }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;padding:20px 24px;min-height:100vh}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  button{cursor:pointer;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-size:13px;padding:6px 14px;transition:all .15s;font-family:inherit}
+  button:hover{border-color:var(--blue);color:var(--blue)}
+  button.primary{background:var(--blue2);border-color:var(--blue2);color:#fff}
+  button.primary:hover{background:#388bfd}
+  button.danger{border-color:var(--red);color:var(--red)}
+  button.danger:hover{background:#490202}
+  button.sm{font-size:11px;padding:3px 10px}
+  select,input,textarea{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 12px;font-size:13px;font-family:inherit;width:100%}
+  select:focus,input:focus,textarea:focus{border-color:var(--blue);outline:none}
+  textarea{resize:vertical;min-height:70px}
 
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    padding: 24px;
-  }
+  .shell{max-width:1480px;margin:0 auto}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  h1{color:var(--blue);font-size:22px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--muted);padding:4px 10px;font-size:12px}
+  .chip strong{color:var(--green)}
+  .chip .err{color:var(--red)}
 
-  .shell { max-width: 1440px; margin: 0 auto; }
-  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
-  h1 { margin: 0 0 5px; color: var(--blue); font-size: 24px; font-weight: 700; letter-spacing: 0; }
-  .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
-  .status-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
-  .status-chip { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--muted); padding: 5px 11px; font-size: 12px; white-space: nowrap; }
-  .status-chip strong { color: var(--green); font-weight: 600; }
+  .pipeline{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
+  .pipeline>*{min-width:100px}
+  .stage{min-height:84px;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:12px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+  .stage-num{color:var(--dim);font:11px Consolas,monospace}
+  .stage-title{color:var(--text);font-size:14px;font-weight:700}
+  .stage-key{color:var(--muted);font-size:10px;text-transform:uppercase}
+  .stage.done{border-color:#238636;background:#0d1a12}.stage.done .stage-title{color:var(--green)}
+  .stage.active{border-color:var(--blue2);background:#0d1524;box-shadow:0 0 0 1px rgba(31,111,235,.25)}.stage.active .stage-title{color:var(--blue)}
 
-  .pipeline { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
-  .stage { min-height: 104px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 14px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-  .stage-index { color: var(--dim); font: 12px Consolas, monospace; }
-  .stage-name { color: var(--muted); font-size: 13px; }
-  .stage-value { color: var(--text); font-size: 15px; font-weight: 700; }
-  .stage.done { border-color: #238636; background: #0d1a12; }
-  .stage.done .stage-value { color: var(--green); }
-  .stage.active { border-color: var(--blue-strong); background: #0d1524; animation: pulse 2s infinite; }
-  .stage.active .stage-value { color: var(--blue); }
-  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(31, 111, 235, .28); } 50% { box-shadow: 0 0 0 6px rgba(31, 111, 235, 0); } }
+  .main-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
+  .panel{border:1px solid var(--border);border-radius:8px;background:var(--panel);overflow:hidden}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:10px 14px;min-height:44px}
+  .panel-hd h2{color:var(--blue);font-size:14px;font-weight:700}
+  .badge-count{min-width:22px;border-radius:99px;background:var(--blue2);color:#fff;text-align:center;padding:2px 8px;font-size:11px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;min-width:880px;border-collapse:collapse}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--border-s);text-align:left;font-size:12px;vertical-align:top}
+  th{color:var(--muted);font-size:11px;font-weight:650;text-transform:uppercase}
+  tr:last-child td{border-bottom:0}
+  tr:hover{background:rgba(255,255,255,.02)}
+  .task-name{color:var(--text);font-weight:700}
+  .task-desc{max-width:420px;color:var(--muted);font-size:11px;line-height:1.4;margin-top:2px}
+  .branch{display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-radius:4px;background:#1a1f2d;color:var(--blue);padding:2px 6px;font:11px Consolas,monospace;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap}
+  .badge.running,.badge.codex,.badge.coding,.badge.committing,.badge.spawn,.badge.spawned{background:#0d419d;color:#79c0ff}
+  .badge.pr,.badge.pr_created{background:#15335b;color:#79c0ff}
+  .badge.check,.badge.checks,.badge.testing{background:#2b2d0d;color:var(--yellow)}
+  .badge.review,.badge.reviewed{background:#2d1a5e;color:var(--purple)}
+  .badge.done,.badge.completed{background:#0d3330;color:var(--green)}
+  .badge.failed{background:#490202;color:var(--red)}
+  .badge.queued,.badge.pending,.badge.unknown{background:#21262d;color:var(--muted)}
+  .actions-col{white-space:nowrap}.actions-col button{margin-right:3px}
 
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 18px; align-items: start; }
-  .panel { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 13px 15px; }
-  .panel-title { margin: 0; color: var(--blue); font-size: 15px; font-weight: 700; }
-  .count { min-width: 24px; border-radius: 999px; background: var(--blue-strong); color: #fff; text-align: center; padding: 2px 8px; font-size: 12px; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 760px; }
-  th, td { padding: 12px 14px; border-bottom: 1px solid #21262d; text-align: left; font-size: 13px; vertical-align: top; }
-  th { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
-  tr:last-child td { border-bottom: 0; }
-  .task-name { color: var(--text); font-weight: 700; }
-  .task-desc { max-width: 420px; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 3px; }
-  .branch { display: inline-block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; background: #1a1f2d; color: var(--blue); padding: 3px 7px; font: 12px Consolas, monospace; white-space: nowrap; }
-  a { color: var(--blue); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .badge { display: inline-flex; align-items: center; border-radius: 4px; padding: 3px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-  .badge.running { background: #0d419d; color: #79c0ff; }
-  .badge.pr_created { background: #15335b; color: #79c0ff; }
-  .badge.done { background: #0d3330; color: var(--green); }
-  .badge.failed { background: #490202; color: var(--red); }
-  .badge.unknown { background: #21262d; color: var(--muted); }
+  .prog-card{padding:12px 14px;margin-bottom:16px}
+  .prog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+  .prog-stage{color:var(--blue);font-size:13px;font-weight:700}
+  .prog-task{color:var(--muted);font-size:11px;margin-top:2px}
+  .prog-pct{color:var(--blue);font-size:24px;font-weight:800;line-height:1}
+  .prog-bar{height:8px;border-radius:99px;background:#21262d;margin-bottom:8px;overflow:hidden}
+  .prog-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .35s}
+  .prog-msg{color:var(--muted);font-size:12px;line-height:1.45}
+  .log-console{height:380px;overflow-y:auto;background:#090d13;color:#7ee787;padding:12px;font:11px/1.5 Consolas,"Cascadia Code",monospace;white-space:pre-wrap;word-break:break-word}
+  .log-line.warn{color:var(--yellow)}.log-line.err{color:var(--red)}.log-line.dim{color:var(--dim)}
+  .empty-state{color:var(--dim);padding:32px 16px;text-align:center;font-size:13px}
+  .refreshed{margin-top:14px;color:var(--dim);font-size:11px;text-align:right}
 
-  .progress-card { padding: 15px; margin-bottom: 18px; }
-  .progress-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .progress-stage { color: var(--blue); font-size: 14px; font-weight: 700; }
-  .progress-pct { color: var(--blue); font-size: 26px; font-weight: 800; }
-  .progress-bar { height: 7px; overflow: hidden; border-radius: 999px; background: #21262d; margin-bottom: 10px; }
-  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--blue-strong), var(--blue)); transition: width .35s ease; }
-  .progress-msg { color: var(--muted); font-size: 13px; line-height: 1.45; }
-  .log-console { height: 420px; overflow-y: auto; background: #090d13; color: #7ee787; padding: 13px; font: 12px/1.55 Consolas, "Cascadia Code", monospace; white-space: pre-wrap; word-break: break-word; }
-  .log-line.warn { color: var(--yellow); }
-  .log-line.err { color: var(--red); }
-  .log-line.dim { color: var(--dim); }
-  .empty { color: var(--dim); padding: 34px 18px; text-align: center; font-size: 14px; }
-  .refreshed { margin-top: 14px; color: var(--dim); font-size: 11px; text-align: right; }
-  .error { color: var(--red) !important; }
+  /* Modal */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
+  .modal-bg.on{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:min(520px,94vw);max-height:90vh;overflow-y:auto;padding:20px 22px}
+  .modal h3{color:var(--blue);margin-bottom:14px;font-size:16px}
+  .modal label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px;margin-top:12px}
+  .modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 
-  @media (max-width: 980px) {
-    body { padding: 16px; }
-    .header { flex-direction: column; }
-    .status-bar { justify-content: flex-start; }
-    .pipeline { grid-template-columns: repeat(7, 135px); }
-    .grid { grid-template-columns: 1fr; }
-    .log-console { height: 300px; }
-  }
+  /* Detail */
+  .detail-view{display:none}.detail-view.on{display:block}
+  .detail-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .detail-back{cursor:pointer;color:var(--muted);font-size:12px}.detail-back:hover{color:var(--blue)}
+  .detail-log-h{height:480px}
 
-  @media (max-width: 640px) {
-    body { padding: 12px; }
-    h1 { font-size: 20px; }
-    .panel-head, .progress-top { align-items: flex-start; flex-direction: column; }
-    .progress-pct { font-size: 22px; }
-  }
+  /* Toast */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none}
+  .toast.show{opacity:1}.toast.ok{border-color:var(--green);color:var(--green)}.toast.err{border-color:var(--red);color:var(--red)}
+
+  @media(max-width:1024px){.main-grid{grid-template-columns:1fr}.log-console{height:280px}}
+  @media(max-width:640px){body{padding:12px}h1{font-size:18px}}
 </style>
 </head>
 <body>
 <main class="shell">
-  <header class="header">
-    <div>
-      <h1>Agent Swarm Dashboard Pro</h1>
-      <p class="subtitle">Real-time Codex task monitoring from .clawdbot and .agent-logs</p>
-    </div>
-    <div class="status-bar">
-      <span class="status-chip">API <strong id="api-status">connecting</strong></span>
-      <span class="status-chip">Gitee <strong id="pr-status">ready</strong></span>
-      <span class="status-chip">Refresh <strong>2s</strong></span>
-      <span class="status-chip">Active <strong id="active-count">0</strong></span>
-    </div>
-  </header>
 
-  <section class="pipeline" id="pipeline" aria-label="Agent pipeline"></section>
+<div class="topbar">
+<h1>🤖 Agent Free 控制台</h1>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+  <div class="chips">
+    <span class="chip">API <strong id="api-status">连接中</strong></span>
+    <span class="chip">轮询 <strong>3s</strong></span>
+    <span class="chip">运行中 <strong id="r-count">0</strong></span>
+    <span class="chip">排队 <strong id="q-count">0</strong></span>
+  </div>
+  <button id="btn-new" class="primary">＋ 新建任务</button>
+</div>
+</div>
 
-  <section class="grid">
-    <div class="panel">
-      <div class="panel-head">
-        <h2 class="panel-title">Task Queue</h2>
-        <span class="count" id="task-count">0</span>
+<section class="pipeline" id="pipeline"></section>
+<div class="toast" id="toast"></div>
+
+<div class="main-grid" id="main-view">
+  <div class="panel">
+    <div class="panel-hd">
+      <h2>任务队列</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="filter" style="font-size:11px;padding:4px 8px;width:auto">
+          <option value="all">全部</option><option value="active">活跃中</option>
+          <option value="queued">排队中</option><option value="running">运行中</option>
+          <option value="pr_created">PR 已创建</option>
+          <option value="done">已完成</option><option value="failed">失败</option>
+        </select>
+        <span class="badge-count" id="task-count">0</span>
       </div>
-      <div class="table-wrap" id="task-table"></div>
     </div>
+    <div class="table-wrap" id="task-table"></div>
+  </div>
 
-    <aside>
-      <section class="panel progress-card">
-        <div class="progress-top">
-          <span class="progress-stage" id="progress-stage">No running task</span>
-          <span class="progress-pct" id="progress-pct">0%</span>
-        </div>
-        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-        <div class="progress-msg" id="progress-msg">Waiting for active Codex output.</div>
-      </section>
+  <aside>
+    <section class="panel prog-card">
+      <div class="prog-top">
+        <div><div class="prog-stage" id="prog-stage">无运行中任务</div><div class="prog-task" id="prog-task">—</div></div>
+        <div class="prog-pct" id="prog-pct">0%</div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+      <div class="prog-msg" id="prog-msg">暂无活跃进度。</div>
+    </section>
+    <section class="panel">
+      <div class="panel-hd"><h2>实时日志</h2><span class="badge-count" id="log-count">0</span></div>
+      <div class="log-console" id="log-console"><span class="log-line dim">等待 Codex 输出…</span></div>
+    </section>
+  </aside>
+</div>
 
-      <section class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Live Log Console</h2>
-          <span class="count" id="log-count">0</span>
-        </div>
-        <div class="log-console" id="log-console"><span class="log-line dim">Waiting for .agent-logs/*.progress.json</span></div>
-      </section>
-    </aside>
+<div class="detail-view" id="detail-view">
+  <div class="detail-hdr">
+    <span class="detail-back" id="detail-back">← 返回任务列表</span>
+    <div id="detail-actions"></div>
+  </div>
+  <div class="panel" style="margin-bottom:12px">
+    <div class="panel-hd"><h2 id="detail-title">任务详情</h2></div>
+    <div style="padding:14px" id="detail-info"></div>
+  </div>
+  <section class="panel">
+    <div class="panel-hd"><h2>完整日志</h2></div>
+    <div class="log-console detail-log-h" id="detail-log"><span class="log-line dim">加载中…</span></div>
   </section>
+</div>
 
-  <div class="refreshed" id="refreshed">Loading...</div>
+<div class="refreshed" id="refreshed">加载中…</div>
 </main>
 
+<!-- New Task Modal -->
+<div class="modal-bg" id="modal-new">
+<div class="modal">
+<h3>＋ 新建编码任务</h3>
+<label for="f-task">任务名称</label>
+<input id="f-task" placeholder="e.g. add-login-page" maxlength="60">
+<label for="f-desc">任务描述</label>
+<textarea id="f-desc" placeholder="描述要做什么… (e.g. 用 Python 写一个登录页面，支持用户名密码校验)"></textarea>
+<label for="f-repo">目标仓库 URL（可选）</label>
+<input id="f-repo" placeholder="https://gitee.com/user/repo.git">
+<label for="f-preview">自动预览 HTML</label>
+<select id="f-preview"><option value="1">是</option><option value="0">否</option></select>
+<div class="modal-btns">
+  <button id="btn-cancel">取消</button>
+  <button id="btn-create" class="primary">创建并启动</button>
+</div>
+</div>
+</div>
+
 <script>
-  const stages = [
-    { key: 'define', label: '需求', value: 'Defined' },
-    { key: 'spawn', label: 'Spawn', value: 'Worktree' },
-    { key: 'code', label: '编码', value: 'Codex' },
-    { key: 'pr', label: 'PR', value: 'Gitee' },
-    { key: 'inspect', label: '巡检', value: 'Checks' },
-    { key: 'review', label: '审查', value: 'Review' },
-    { key: 'done', label: '完成', value: 'Closed' }
-  ];
+let tasks=[], detailId=null;
 
-  const statusMeta = {
-    running: { cls: 'running', label: 'Running', stage: 2 },
-    pr_created: { cls: 'pr_created', label: 'PR Created', stage: 4 },
-    done: { cls: 'done', label: 'Done', stage: 7 },
-    failed: { cls: 'failed', label: 'Failed', stage: 2 },
-    unknown: { cls: 'unknown', label: 'Unknown', stage: 0 }
-  };
+const stages=[
+  {key:'define',title:'定义需求'},{key:'spawn',title:'生成环境'},
+  {key:'codex',title:'Codex 编码'},{key:'pr',title:'创建 PR'},
+  {key:'check',title:'自动检查'},{key:'review',title:'人工审查'},{key:'done',title:'完成'}
+];
+const si={}; stages.forEach((s,i)=>si[s.key]=i);
 
-  const stageByProgress = { analyzing: 2, coding: 2, testing: 4, committing: 3, completed: 7 };
+const ss={
+  queued:'define',pending:'define',defined:'define',
+  spawn:'spawn',spawned:'spawn',
+  running:'codex',codex:'codex',coding:'codex',committing:'codex',
+  pr:'pr',pr_created:'pr',
+  check:'check',checks:'check',testing:'check',
+  review:'review',reviewed:'review',
+  done:'done',completed:'done',failed:'codex'
+};
+const sl={
+  queued:'排队中',pending:'待处理',defined:'已定义',
+  spawn:'生成中',spawned:'已生成',
+  running:'运行中',codex:'编码中',coding:'编码中',committing:'提交中',
+  pr:'PR中',pr_created:'PR已创建',
+  check:'检查中',checks:'检查中',testing:'测试中',
+  review:'审查中',reviewed:'已审查',
+  done:'已完成',completed:'已完成',failed:'失败',unknown:'未知'
+};
+const ac=new Set(['running','spawn','spawned','codex','coding','committing','pr','pr_created','check','checks','testing','review']);
 
-  renderPipeline(0);
-  refresh();
-  setInterval(refresh, 2000);
+function N(v){return String(v||'').trim().toLowerCase().replace(/[\s-]+/g,'_')}
+function E(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+function EA(v){return E(v).replace(/`/g,'&#96;')}
+function T(v){if(!v)return'-';const d=new Date(v);if(Number.isNaN(d.getTime()))return String(v);return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
+function CL(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):0}
+function logCls(l){if(/error|fail|stderr|exception|错误|失败|异常/i.test(l))return'err';if(/warn|warning|警告/i.test(l))return'warn';return''}
 
-  async function refresh() {
-    try {
-      const response = await fetch('/api/tasks', { cache: 'no-store' });
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      const data = await response.json();
-      const tasks = Array.isArray(data.tasks) ? data.tasks : [];
-      document.getElementById('api-status').textContent = 'online';
-      document.getElementById('api-status').classList.remove('error');
-      render(tasks, data.updatedAt);
-    } catch (error) {
-      document.getElementById('api-status').textContent = 'offline';
-      document.getElementById('api-status').classList.add('error');
-      document.getElementById('refreshed').textContent = 'API error: ' + error.message;
-    }
+// init
+renderPipe(0);
+refresh();
+setInterval(refresh,3000);
+
+async function refresh(){
+  try{
+    const r=await fetch('/api/tasks',{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const d=await r.json();
+    tasks=Array.isArray(d.tasks)?d.tasks:[];
+    document.getElementById('api-status').textContent='在线';
+    document.getElementById('api-status').classList.remove('err');
+    if(!detailId)renderMain(d.updatedAt); else refreshDetail();
+  }catch(e){
+    document.getElementById('api-status').textContent='离线';
+    document.getElementById('api-status').classList.add('err');
+    document.getElementById('refreshed').textContent='API 错误: '+e.message;
   }
+}
 
-  function render(tasks, updatedAt) {
-    const runningTask = tasks.find((task) => task.status === 'running') || tasks.find((task) => task.progress && task.progress.percent > 0 && task.progress.percent < 100);
-    renderPipeline(getPipelineStage(tasks, runningTask));
-    renderProgress(runningTask);
-    renderLogs(runningTask);
-    renderTaskTable(tasks);
-    const activeCount = tasks.filter((task) => ['running', 'pr_created'].includes(task.status)).length;
-    const prCount = tasks.filter((task) => task.pr || task.prUrl).length;
-    document.getElementById('active-count').textContent = activeCount;
-    document.getElementById('pr-status').textContent = prCount ? prCount + ' linked' : 'ready';
-    document.getElementById('refreshed').textContent = 'Updated ' + formatTime(updatedAt) + ' · polling every 2 seconds';
-  }
+function renderMain(tsUpdated){
+  const rt=getRunning();
+  renderPipe(getStage());
+  renderProg(rt);
+  renderLogs(rt);
+  renderTable();
+  document.getElementById('task-count').textContent=tasks.length;
+  document.getElementById('r-count').textContent=tasks.filter(t=>ac.has(N(t.status))).length;
+  document.getElementById('q-count').textContent=tasks.filter(t=>['queued','pending','defined'].includes(N(t.status))).length;
+  document.getElementById('refreshed').textContent='更新于 '+T(tsUpdated)+' · 每 3 秒轮询';
+}
 
-  function renderPipeline(activeIndex) {
-    document.getElementById('pipeline').innerHTML = stages.map((stage, index) => {
-      const state = index < activeIndex ? 'done' : index === activeIndex ? 'active' : '';
-      return '<div class="stage ' + state + '">' +
-        '<div class="stage-index">' + String(index + 1).padStart(2, '0') + '</div>' +
-        '<div class="stage-name">' + escapeHtml(stage.label) + '</div>' +
-        '<div class="stage-value">' + escapeHtml(stage.value) + '</div>' +
-      '</div>';
-    }).join('');
-  }
+function getRunning(){
+  return tasks.find(t=>N(t.status)==='running')
+    ||tasks.find(t=>ac.has(N(t.status)))
+    ||tasks.find(t=>{const p=Number((t.progress||{}).percent);return Number.isFinite(p)&&p>0&&p<100;})
+    ||null;
+}
+function getStage(){
+  const rt=getRunning();
+  if(rt)return si[ss[N((rt.progress||{}).stage)]||ss[N(rt.status)]||'define']||0;
+  return tasks.reduce((mx,t)=>Math.max(mx,si[ss[N(t.status)]||'define']||0),0);
+}
+function renderPipe(cur){
+  document.getElementById('pipeline').innerHTML=stages.map((s,i)=>
+    `<div class="stage ${i<cur?'done':i===cur?'active':''}"><div class="stage-num">${String(i+1).padStart(2,'0')}</div><div class="stage-title">${E(s.title)}</div><div class="stage-key">${E(s.key)}</div></div>`
+  ).join('');
+}
+function renderProg(task){
+  const p=task&&task.progress?task.progress:{};
+  const pct=task?CL(p.percent):0;
+  const st=p.stage?sl[N(p.stage)]||p.stage:(task?sl[N(task.status)]||task.status:'无运行中任务');
+  const nm=task?task.task||task.id||'未命名':'等待 Codex 活动。';
+  const msg=p.message||(task?task.description||'…':'暂无活跃进度。');
+  document.getElementById('prog-stage').textContent=st;
+  document.getElementById('prog-task').textContent=nm;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-msg').textContent=msg;
+}
+function renderLogs(task){
+  const lines=task&&task.progress&&Array.isArray(task.progress.logLines)?task.progress.logLines.slice(-40):[];
+  const el=document.getElementById('log-console');
+  document.getElementById('log-count').textContent=lines.length;
+  if(!lines.length){el.innerHTML='<span class="log-line dim">暂无最近的 Codex 输出。</span>';return}
+  el.innerHTML=lines.map(l=>`<span class="log-line ${logCls(l)}">${E(l)}</span>`).join('\n');
+  el.scrollTop=el.scrollHeight;
+}
+function renderTable(){
+  const fv=document.getElementById('filter').value;
+  let ft=tasks;
+  if(fv==='active')ft=tasks.filter(t=>ac.has(N(t.status)));
+  else if(fv!=='all')ft=tasks.filter(t=>N(t.status)===fv);
+  const el=document.getElementById('task-table');
+  if(!ft.length){el.innerHTML=`<div class="empty-state">${tasks.length?'无匹配任务。':'暂无任务。点「＋ 新建任务」开始。'}</div>`;return}
+  el.innerHTML='<table><thead><tr><th>任务</th><th>状态</th><th>分支</th><th>PR</th><th>开始时间</th><th style="width:150px">操作</th></tr></thead><tbody>'
+    +ft.map(row).join('')+'</tbody></table>';
+}
+function row(t){
+  const s=N(t.status)||'unknown';
+  const pr=t.prUrl?`<a href="${EA(t.prUrl)}" target="_blank" rel="noopener">PR #${E(t.pr||'')}</a>`:'<span class="log-line dim">—</span>';
+  let a='';
+  if(s==='failed')a+=`<button class="sm" onclick="F.retry('${EA(t.id)}')">↻ 重试</button>`;
+  if(t.pr&&(s==='pr_created'||s==='pr'||s==='check'||s==='review'))a+=`<button class="sm primary" onclick="F.merge('${EA(t.id)}')">✔ 合并</button>`;
+  if(s==='running'||s==='codex'||s==='coding')a+=`<button class="sm danger" onclick="F.cancel('${EA(t.id)}')">✕ 取消</button>`;
+  a+=`<button class="sm" onclick="F.view('${EA(t.id)}')">📋 详情</button>`;
+  return `<tr><td><div class="task-name">${E(t.task||t.id||'未命名')}</div><div class="task-desc">${E(t.description||'')}</div></td>
+    <td><span class="badge ${s}">${E(sl[s]||s)}</span></td>
+    <td><span class="branch" title="${EA(t.branch||'')}">${E(t.branch||'-')}</span></td>
+    <td>${pr}</td><td>${E(T(t.started))}</td><td class="actions-col">${a}</td></tr>`;
+}
 
-  function getPipelineStage(tasks, runningTask) {
-    if (runningTask) {
-      const progressStage = String(runningTask.progress && runningTask.progress.stage || '').toLowerCase();
-      return stageByProgress[progressStage] ?? 2;
-    }
-    return tasks.reduce((stage, task) => Math.max(stage, (statusMeta[task.status] || statusMeta.unknown).stage), 0);
+// Actions object
+const F={
+  cancel:async(id)=>{if(!confirm(`确定取消 "${id}"？`))return;await F._api('DELETE','/'+id,'已取消')},
+  retry:async(id)=>{if(!confirm('确定重试？'))return;await F._api('POST','/'+id+'/retry','已重新排队')},
+  merge:async(id)=>{if(!confirm('确定合并 PR？'))return;await F._api('POST','/'+id+'/merge','合并完成')},
+  view:async(id)=>{detailId=id;document.getElementById('main-view').style.display='none';document.getElementById('detail-view').classList.add('on');document.getElementById('detail-title').textContent='任务: '+id;refreshDetail()},
+  _api:async(method,path,okMsg)=>{
+    try{const r=await fetch('/api/tasks'+encodeURI(path),{method});const d=await r.json();if(d.ok)toast(okMsg+': '+d.task,'ok');else toast('失败: '+d.error,'err')}catch(e){toast('失败: '+e.message,'err')}
+    setTimeout(refresh,500);
   }
+};
 
-  function renderProgress(task) {
-    const progress = task && task.progress ? task.progress : null;
-    const percent = progress ? clamp(progress.percent, 0, 100) : 0;
-    const stage = progress && progress.stage ? progress.stage : (task ? task.status : 'No running task');
-    const message = progress && progress.message ? progress.message : (task ? task.description || task.task || task.id : 'Waiting for active Codex output.');
-    document.getElementById('progress-stage').textContent = stage;
-    document.getElementById('progress-pct').textContent = percent + '%';
-    document.getElementById('progress-fill').style.width = percent + '%';
-    document.getElementById('progress-msg').textContent = message;
-  }
+async function refreshDetail(){
+  if(!detailId)return;
+  try{
+    const r=await fetch('/api/tasks/'+encodeURIComponent(detailId)+'/logs',{cache:'no-store'});
+    const d=await r.json();const t=d.task||{};
+    document.getElementById('detail-info').innerHTML=`<p><strong>描述:</strong> ${E(t.description||'无')}</p><p><strong>状态:</strong> <span class="badge ${N(t.status)}">${E(sl[N(t.status)]||t.status)}</span></p><p><strong>分支:</strong> <span class="branch">${E(t.branch||'-')}</span></p><p><strong>仓库:</strong> ${E(t.apiOwner||'')}/${E(t.apiRepo||'')}</p><p><strong>开始于:</strong> ${T(t.started)}</p>${t.prUrl?`<p><strong>PR:</strong> <a href="${EA(t.prUrl)}" target="_blank">#${E(t.pr||'')}</a></p>`:''}`;
+    const logs=d.logs||[];
+    const le=document.getElementById('detail-log');
+    if(!logs.length)le.innerHTML='<span class="log-line dim">暂无日志。</span>';
+    else{le.innerHTML=logs.map(l=>`<span class="log-line ${logCls(l)}">${E(l)}</span>`).join('\n');le.scrollTop=le.scrollHeight}
+    // action buttons in detail view
+    const s=N(t.status)||'unknown';
+    let a='';
+    if(s==='failed')a+=`<button class="sm" onclick="F.retry('${EA(detailId)}')">↻ 重试</button>`;
+    if(t.pr&&(s==='pr_created'||s==='pr'||s==='check'||s==='review'))a+=`<button class="sm primary" onclick="F.merge('${EA(detailId)}')">✔ 合并 PR</button>`;
+    if(s==='running'||s==='codex'||s==='coding')a+=`<button class="sm danger" onclick="F.cancel('${EA(detailId)}')">✕ 取消</button>`;
+    document.getElementById('detail-actions').innerHTML=a;
+  }catch(e){document.getElementById('detail-log').innerHTML='<span class="log-line err">加载失败: '+E(e.message)+'</span>'}
+}
 
-  function renderLogs(task) {
-    const lines = task && task.progress && Array.isArray(task.progress.logLines) ? task.progress.logLines.slice(-30) : [];
-    const consoleEl = document.getElementById('log-console');
-    document.getElementById('log-count').textContent = lines.length;
-    if (!lines.length) {
-      consoleEl.innerHTML = '<span class="log-line dim">No recent Codex output.</span>';
-      return;
-    }
-    consoleEl.innerHTML = lines.map((line) => '<span class="log-line ' + logClass(line) + '">' + escapeHtml(line) + '</span>').join('\n');
-    consoleEl.scrollTop = consoleEl.scrollHeight;
-  }
+document.getElementById('detail-back').onclick=()=>{detailId=null;document.getElementById('detail-view').classList.remove('on');document.getElementById('main-view').style.display='';refresh()};
+document.getElementById('filter').onchange=renderTable;
 
-  function renderTaskTable(tasks) {
-    document.getElementById('task-count').textContent = tasks.length;
-    const tableEl = document.getElementById('task-table');
-    if (!tasks.length) {
-      tableEl.innerHTML = '<div class="empty">No active tasks. The dashboard is waiting for .clawdbot/active-tasks.json.</div>';
-      return;
-    }
-    tableEl.innerHTML = '<table><thead><tr><th>Task</th><th>Status</th><th>Branch</th><th>PR</th><th>Started</th></tr></thead><tbody>' + tasks.map(renderTaskRow).join('') + '</tbody></table>';
-  }
+// Modal
+document.getElementById('btn-new').onclick=()=>document.getElementById('modal-new').classList.add('on');
+document.getElementById('btn-cancel').onclick=()=>document.getElementById('modal-new').classList.remove('on');
+document.getElementById('modal-new').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal-new').classList.remove('on')});
+document.getElementById('btn-create').onclick=async function(){
+  console.log('btn-create clicked');
+  const tn=document.getElementById('f-task').value.trim(),td=document.getElementById('f-desc').value.trim();
+  console.log('values:',tn,td);
+  if(!tn||!td){console.log('empty fields');return toast('请填写任务名称和描述','err');}
+  if(!/^[a-zA-Z0-9_\-\u4e00-\u9fff]+$/.test(tn) && !/^[\u4e00-\u9fff]+[\u4e00-\u9fffa-zA-Z0-9_\-]+$/.test(tn)){return toast('任务名只能包含字母、数字、下划线、横线和中文','err');}
+  document.getElementById('modal-new').classList.remove('on');
+  toast('正在启动…','ok');
+  try{
+    const r=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:tn,description:td,repoUrl:document.getElementById('f-repo').value.trim()||undefined,preview:document.getElementById('f-preview').value==='1'})});
+    const d=await r.json();
+    console.log('API response:',d);
+    toast(d.ok?`任务 "${d.task}" 已启动！`:'失败: '+d.error,d.ok?'ok':'err');
+  }catch(e){console.error('fetch error:',e);toast('失败: '+e.message,'err')}
+  document.getElementById('f-task').value=document.getElementById('f-desc').value=document.getElementById('f-repo').value='';
+  setTimeout(refresh,800);
+};
 
-  function renderTaskRow(task) {
-    const meta = statusMeta[task.status] || { cls: 'unknown', label: task.status || 'Unknown' };
-    const pr = task.prUrl
-      ? '<a href="' + escapeAttribute(task.prUrl) + '" target="_blank" rel="noopener">Gitee PR #' + escapeHtml(task.pr || '') + '</a>'
-      : '<span class="log-line dim">No PR</span>';
-    return '<tr>' +
-      '<td><div class="task-name">' + escapeHtml(task.task || task.id || 'Untitled') + '</div><div class="task-desc">' + escapeHtml(task.description || '') + '</div></td>' +
-      '<td><span class="badge ' + escapeHtml(meta.cls) + '">' + escapeHtml(meta.label) + '</span></td>' +
-      '<td><span class="branch" title="' + escapeAttribute(task.branch || '') + '">' + escapeHtml(task.branch || '-') + '</span></td>' +
-      '<td>' + pr + '</td>' +
-      '<td>' + escapeHtml(formatTime(task.started)) + '</td>' +
-    '</tr>';
-  }
-
-  function logClass(line) {
-    if (/error|fail|stderr|错误|失败/i.test(line)) return 'err';
-    if (/warn|warning|警告/i.test(line)) return 'warn';
-    return '';
-  }
-
-  function formatTime(value) {
-    if (!value) return '-';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return String(value);
-    return date.toLocaleTimeString('zh-CN', { hour12: false });
-  }
-
-  function clamp(value, min, max) {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return min;
-    return Math.max(min, Math.min(max, Math.round(number)));
-  }
-
-  function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  }
-
-  function escapeAttribute(value) {
-    return escapeHtml(value).replace(/`/g, '&#96;');
-  }
+function toast(msg,type){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast show '+(type||'ok');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.className='toast',2500);
+}
 </script>
 </body>
 </html>

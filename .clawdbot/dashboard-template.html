@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Swarm 控制台</title>
+<title>Agent Free 控制�?/title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 24px; min-height: 100vh; }
@@ -70,27 +70,27 @@
 <body>
 
 <div class="header">
-  <h1>🛡️ Agent Swarm 控制台</h1>
+  <h1>🛡�?Agent Free 控制�?/h1>
   <div class="status-bar">
-    <span>Gitee <span class="ok">● 在线</span></span>
-    <span>Cron <span class="ok">● 每10分钟</span></span>
+    <span>Gitee <span class="ok">�?在线</span></span>
+    <span>Cron <span class="ok">�?�?0分钟</span></span>
     <span>Worktree <span id="worktree-count" class="ok">0</span></span>
   </div>
 </div>
 
 <div class="pipeline" id="pipeline">
-  <div class="stage done" id="stage-define"><div class="icon">📝</div><div class="label">1. 需求</div><div class="value">定义</div></div>
+  <div class="stage done" id="stage-define"><div class="icon">📝</div><div class="label">1. 需�?/div><div class="value">定义</div></div>
   <div class="stage" id="stage-spawn"><div class="icon">🚀</div><div class="label">2. Spawn</div><div class="value">Worktree</div></div>
   <div class="stage" id="stage-code"><div class="icon">💻</div><div class="label">3. Codex</div><div class="value">编码</div></div>
   <div class="stage" id="stage-pr"><div class="icon">🔀</div><div class="label">4. PR</div><div class="value">创建</div></div>
   <div class="stage" id="stage-check"><div class="icon">🔍</div><div class="label">5. 巡检</div><div class="value">Cron</div></div>
   <div class="stage" id="stage-review"><div class="icon">👀</div><div class="label">6. 审查</div><div class="value">DoD</div></div>
-  <div class="stage" id="stage-done"><div class="icon">✅</div><div class="label">7. 完成</div><div class="value">清理</div></div>
+  <div class="stage" id="stage-done"><div class="icon">�?/div><div class="label">7. 完成</div><div class="value">清理</div></div>
 </div>
 
 <div class="progress-section" id="progress-section">
   <div class="stage-label">
-    <span id="progress-stage">准备中</span>
+    <span id="progress-stage">准备�?/span>
     <span class="stage-pct" id="progress-pct">0%</span>
   </div>
   <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
@@ -98,21 +98,21 @@
 </div>
 
 <div class="log-section" id="log-section">
-  <div class="log-header"><span class="dot"></span> 实时日志 <span style="font-weight:normal;color:#8b949e" id="log-count">0 行</span></div>
-  <div class="log-console" id="log-console"><span class="dim">等待工作区日志文件...</span></div>
+  <div class="log-header"><span class="dot"></span> 实时日志 <span style="font-weight:normal;color:#8b949e" id="log-count">0 �?/span></div>
+  <div class="log-console" id="log-console"><span class="dim">等待工作区日志文�?..</span></div>
 </div>
 
 <div class="queue-title">任务队列 <span class="count" id="task-count">0</span></div>
-<div class="tasks" id="task-list"><div class="empty">暂无活跃任务。给老大一个需求就开干 🫡</div></div>
-<div class="refreshed" id="refreshed">加载中...</div>
+<div class="tasks" id="task-list"><div class="empty">暂无活跃任务。给老大一个需求就开�?🫡</div></div>
+<div class="refreshed" id="refreshed">加载�?..</div>
 
 <script>
   const EMBEDDED = __DATA_PLACEHOLDER__;
 
   const statusMap = {
-    running: { cls: 'running', label: '编码中', stage: 2 },
-    pr_created: { cls: 'pr_created', label: '待审查', stage: 4 },
-    done: { cls: 'done', label: '已完成', stage: 6 },
+    running: { cls: 'running', label: '编码�?, stage: 2 },
+    pr_created: { cls: 'pr_created', label: '待审�?, stage: 4 },
+    done: { cls: 'done', label: '已完�?, stage: 6 },
     failed: { cls: 'failed', label: '失败', stage: 2 },
   };
 
@@ -149,13 +149,13 @@
     const count = document.getElementById('task-count');
     count.textContent = tasks.length;
     if (tasks.length === 0) {
-      container.innerHTML = '<div class="empty">暂无活跃任务。给老大一个需求就开干 🫡</div>';
+      container.innerHTML = '<div class="empty">暂无活跃任务。给老大一个需求就开�?🫡</div>';
       return;
     }
     container.innerHTML = tasks.map(t => {
       const s = statusMap[t.status] || { cls: 'running', label: t.status };
-      const prLink = t.pr ? `<a href="https://gitee.com/microscopic-marveler/openclaw-big/pulls/${t.pr}" target="_blank">PR #${t.pr}</a>` : '—';
-      return `<div class="task ${s.cls==='done'?'done':''}"><div class="task-indicator ${s.cls}"></div><div class="task-info"><div class="name">${esc(t.task||t.id)}</div><div class="desc">${esc(t.description||'')}</div></div><div class="task-meta"><span class="branch">${esc(t.branch||'—')}</span><span class="pr">${prLink}</span><span class="status-badge ${s.cls}">${s.label}</span></div></div>`;
+      const prLink = t.pr ? `<a href="https://gitee.com/microscopic-marveler/openclaw-big/pulls/${t.pr}" target="_blank">PR #${t.pr}</a>` : '�?;
+      return `<div class="task ${s.cls==='done'?'done':''}"><div class="task-indicator ${s.cls}"></div><div class="task-info"><div class="name">${esc(t.task||t.id)}</div><div class="desc">${esc(t.description||'')}</div></div><div class="task-meta"><span class="branch">${esc(t.branch||'�?)}</span><span class="pr">${prLink}</span><span class="status-badge ${s.cls}">${s.label}</span></div></div>`;
     }).join('');
   }
 
@@ -177,7 +177,7 @@
     // Try reading progress from registry (if available from embedded)
     if (task.progress) {
       const p = task.progress;
-      document.getElementById('progress-stage').textContent = p.stage || '编码中';
+      document.getElementById('progress-stage').textContent = p.stage || '编码�?;
       document.getElementById('progress-pct').textContent = (p.percent || 0) + '%';
       document.getElementById('progress-fill').style.width = (p.percent || 0) + '%';
       document.getElementById('progress-msg').textContent = p.message || '';
@@ -188,7 +188,7 @@
     fetch('/__openclaw__/canvas/agent-logs/' + taskId + '.progress.json?_=' + Date.now())
       .then(r => r.json())
       .then(p => {
-        document.getElementById('progress-stage').textContent = p.stage || '编码中';
+        document.getElementById('progress-stage').textContent = p.stage || '编码�?;
         document.getElementById('progress-pct').textContent = (p.percent || 0) + '%';
         document.getElementById('progress-fill').style.width = (p.percent || 0) + '%';
         document.getElementById('progress-msg').textContent = p.message || '';
@@ -196,9 +196,9 @@
           const console = document.getElementById('log-console');
           console.innerHTML = p.logLines.map(l => colorize(l)).join('\n');
           console.scrollTop = console.scrollHeight;
-          document.getElementById('log-count').textContent = p.logLines.length + ' 行';
+          document.getElementById('log-count').textContent = p.logLines.length + ' �?;
         }
-      }).catch(() => {}); // file:// — silently ignore, rely on embedded data
+      }).catch(() => {}); // file:// �?silently ignore, rely on embedded data
   }
 
   function colorize(line) {
@@ -213,7 +213,7 @@
     renderTasks(tasks);
     highlightStages(tasks);
     document.getElementById('worktree-count').textContent = tasks.filter(t => t.status==='running'||t.status==='pr_created').length;
-    document.getElementById('refreshed').textContent = '更新于 '+new Date().toLocaleTimeString('zh-CN')+' · 自动刷新 10s';
+    document.getElementById('refreshed').textContent = '更新�?'+new Date().toLocaleTimeString('zh-CN')+' · 自动刷新 10s';
     pollProgress();
   }
 

@@ -1,9 +1,9 @@
-ï»¿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Swarm æ§åˆ¶å°</title>
+<title>Agent Free ¿ØÖÆÌ¨</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 24px; min-height: 100vh; }
@@ -70,50 +70,50 @@
 <body>
 
 <div class="header">
-  <h1>ğŸ›¡ï¸ Agent Swarm æ§åˆ¶å°</h1>
+  <h1>??? Agent Free ¿ØÖÆÌ¨</h1>
   <div class="status-bar">
-    <span>Gitee <span class="ok">â— åœ¨çº¿</span></span>
-    <span>Cron <span class="ok">â— æ¯10åˆ†é’Ÿ</span></span>
+    <span>Gitee <span class="ok">¡ñ ÔÚÏß</span></span>
+    <span>Cron <span class="ok">¡ñ Ã¿10·ÖÖÓ</span></span>
     <span>Worktree <span id="worktree-count" class="ok">0</span></span>
   </div>
 </div>
 
 <div class="pipeline" id="pipeline">
-  <div class="stage done" id="stage-define"><div class="icon">ğŸ“</div><div class="label">1. éœ€æ±‚</div><div class="value">å®šä¹‰</div></div>
-  <div class="stage" id="stage-spawn"><div class="icon">ğŸš€</div><div class="label">2. Spawn</div><div class="value">Worktree</div></div>
-  <div class="stage" id="stage-code"><div class="icon">ğŸ’»</div><div class="label">3. Codex</div><div class="value">ç¼–ç </div></div>
-  <div class="stage" id="stage-pr"><div class="icon">ğŸ”€</div><div class="label">4. PR</div><div class="value">åˆ›å»º</div></div>
-  <div class="stage" id="stage-check"><div class="icon">ğŸ”</div><div class="label">5. å·¡æ£€</div><div class="value">Cron</div></div>
-  <div class="stage" id="stage-review"><div class="icon">ğŸ‘€</div><div class="label">6. å®¡æŸ¥</div><div class="value">DoD</div></div>
-  <div class="stage" id="stage-done"><div class="icon">âœ…</div><div class="label">7. å®Œæˆ</div><div class="value">æ¸…ç†</div></div>
+  <div class="stage done" id="stage-define"><div class="icon">??</div><div class="label">1. ĞèÇó</div><div class="value">¶¨Òå</div></div>
+  <div class="stage" id="stage-spawn"><div class="icon">??</div><div class="label">2. Spawn</div><div class="value">Worktree</div></div>
+  <div class="stage" id="stage-code"><div class="icon">??</div><div class="label">3. Codex</div><div class="value">±àÂë</div></div>
+  <div class="stage" id="stage-pr"><div class="icon">??</div><div class="label">4. PR</div><div class="value">´´½¨</div></div>
+  <div class="stage" id="stage-check"><div class="icon">??</div><div class="label">5. Ñ²¼ì</div><div class="value">Cron</div></div>
+  <div class="stage" id="stage-review"><div class="icon">??</div><div class="label">6. Éó²é</div><div class="value">DoD</div></div>
+  <div class="stage" id="stage-done"><div class="icon">?</div><div class="label">7. Íê³É</div><div class="value">ÇåÀí</div></div>
 </div>
 
 <div class="progress-section" id="progress-section">
   <div class="stage-label">
-    <span id="progress-stage">å‡†å¤‡ä¸­</span>
+    <span id="progress-stage">×¼±¸ÖĞ</span>
     <span class="stage-pct" id="progress-pct">0%</span>
   </div>
   <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
-  <div class="progress-msg" id="progress-msg">ç­‰å¾… Codex å¯åŠ¨...</div>
+  <div class="progress-msg" id="progress-msg">µÈ´ı Codex Æô¶¯...</div>
 </div>
 
 <div class="log-section" id="log-section">
-  <div class="log-header"><span class="dot"></span> å®æ—¶æ—¥å¿— <span style="font-weight:normal;color:#8b949e" id="log-count">0 è¡Œ</span></div>
-  <div class="log-console" id="log-console"><span class="dim">ç­‰å¾…å·¥ä½œåŒºæ—¥å¿—æ–‡ä»¶...</span></div>
+  <div class="log-header"><span class="dot"></span> ÊµÊ±ÈÕÖ¾ <span style="font-weight:normal;color:#8b949e" id="log-count">0 ĞĞ</span></div>
+  <div class="log-console" id="log-console"><span class="dim">µÈ´ı¹¤×÷ÇøÈÕÖ¾ÎÄ¼ş...</span></div>
 </div>
 
-<div class="queue-title">ä»»åŠ¡é˜Ÿåˆ— <span class="count" id="task-count">0</span></div>
-<div class="tasks" id="task-list"><div class="empty">æš‚æ— æ´»è·ƒä»»åŠ¡ã€‚ç»™è€å¤§ä¸€ä¸ªéœ€æ±‚å°±å¼€å¹² ğŸ«¡</div></div>
-<div class="refreshed" id="refreshed">åŠ è½½ä¸­...</div>
+<div class="queue-title">ÈÎÎñ¶ÓÁĞ <span class="count" id="task-count">0</span></div>
+<div class="tasks" id="task-list"><div class="empty">ÔİÎŞ»îÔ¾ÈÎÎñ¡£¸øÀÏ´óÒ»¸öĞèÇó¾Í¿ª¸É ??</div></div>
+<div class="refreshed" id="refreshed">¼ÓÔØÖĞ...</div>
 
 <script>
   const EMBEDDED = {"tasks":[{"id":"countdown-timer","task":"countdown-timer","description":"Native countdown timer: input target datetime, real-time display days/hours/minutes/seconds remaining. When countdown reaches zero display \u0027Time is up\u0027. Pure HTML/CSS/JS single file.","agent":"codex","branch":"feature/countdown-timer","base":"master","repoUrl":"https://gitee.com/microscopic-marveler/openclaw-big.git","repoName":"openclaw-big","apiOwner":"microscopic-marveler","apiRepo":"openclaw-big","worktree":"C:\\Users\\SZ1021016\\Documents\\Codex\\2026-06-18\\files-mentioned-by-the-user-codex-2\\openclaw-workspace\\.worktrees\\countdown-timer","stack":"generic","status":"done","started":"2026-06-26T12:00:00Z","pr":2,"completed":"2026-06-26T12:05:00Z","attempts":1,"maxAttempts":3}]};
 
   const statusMap = {
-    running: { cls: 'running', label: 'ç¼–ç ä¸­', stage: 2 },
-    pr_created: { cls: 'pr_created', label: 'å¾…å®¡æŸ¥', stage: 4 },
-    done: { cls: 'done', label: 'å·²å®Œæˆ', stage: 6 },
-    failed: { cls: 'failed', label: 'å¤±è´¥', stage: 2 },
+    running: { cls: 'running', label: '±àÂëÖĞ', stage: 2 },
+    pr_created: { cls: 'pr_created', label: '´ıÉó²é', stage: 4 },
+    done: { cls: 'done', label: 'ÒÑÍê³É', stage: 6 },
+    failed: { cls: 'failed', label: 'Ê§°Ü', stage: 2 },
   };
 
   const stageIds = ['stage-spawn','stage-code','stage-pr','stage-check','stage-review','stage-done'];
@@ -149,13 +149,13 @@
     const count = document.getElementById('task-count');
     count.textContent = tasks.length;
     if (tasks.length === 0) {
-      container.innerHTML = '<div class="empty">æš‚æ— æ´»è·ƒä»»åŠ¡ã€‚ç»™è€å¤§ä¸€ä¸ªéœ€æ±‚å°±å¼€å¹² ğŸ«¡</div>';
+      container.innerHTML = '<div class="empty">ÔİÎŞ»îÔ¾ÈÎÎñ¡£¸øÀÏ´óÒ»¸öĞèÇó¾Í¿ª¸É ??</div>';
       return;
     }
     container.innerHTML = tasks.map(t => {
       const s = statusMap[t.status] || { cls: 'running', label: t.status };
-      const prLink = t.pr ? `<a href="https://gitee.com/microscopic-marveler/openclaw-big/pulls/${t.pr}" target="_blank">PR #${t.pr}</a>` : 'â€”';
-      return `<div class="task ${s.cls==='done'?'done':''}"><div class="task-indicator ${s.cls}"></div><div class="task-info"><div class="name">${esc(t.task||t.id)}</div><div class="desc">${esc(t.description||'')}</div></div><div class="task-meta"><span class="branch">${esc(t.branch||'â€”')}</span><span class="pr">${prLink}</span><span class="status-badge ${s.cls}">${s.label}</span></div></div>`;
+      const prLink = t.pr ? `<a href="https://gitee.com/microscopic-marveler/openclaw-big/pulls/${t.pr}" target="_blank">PR #${t.pr}</a>` : '¡ª';
+      return `<div class="task ${s.cls==='done'?'done':''}"><div class="task-indicator ${s.cls}"></div><div class="task-info"><div class="name">${esc(t.task||t.id)}</div><div class="desc">${esc(t.description||'')}</div></div><div class="task-meta"><span class="branch">${esc(t.branch||'¡ª')}</span><span class="pr">${prLink}</span><span class="status-badge ${s.cls}">${s.label}</span></div></div>`;
     }).join('');
   }
 
@@ -177,7 +177,7 @@
     // Try reading progress from registry (if available from embedded)
     if (task.progress) {
       const p = task.progress;
-      document.getElementById('progress-stage').textContent = p.stage || 'ç¼–ç ä¸­';
+      document.getElementById('progress-stage').textContent = p.stage || '±àÂëÖĞ';
       document.getElementById('progress-pct').textContent = (p.percent || 0) + '%';
       document.getElementById('progress-fill').style.width = (p.percent || 0) + '%';
       document.getElementById('progress-msg').textContent = p.message || '';
@@ -188,7 +188,7 @@
     fetch('/__openclaw__/canvas/agent-logs/' + taskId + '.progress.json?_=' + Date.now())
       .then(r => r.json())
       .then(p => {
-        document.getElementById('progress-stage').textContent = p.stage || 'ç¼–ç ä¸­';
+        document.getElementById('progress-stage').textContent = p.stage || '±àÂëÖĞ';
         document.getElementById('progress-pct').textContent = (p.percent || 0) + '%';
         document.getElementById('progress-fill').style.width = (p.percent || 0) + '%';
         document.getElementById('progress-msg').textContent = p.message || '';
@@ -196,14 +196,14 @@
           const console = document.getElementById('log-console');
           console.innerHTML = p.logLines.map(l => colorize(l)).join('\n');
           console.scrollTop = console.scrollHeight;
-          document.getElementById('log-count').textContent = p.logLines.length + ' è¡Œ';
+          document.getElementById('log-count').textContent = p.logLines.length + ' ĞĞ';
         }
-      }).catch(() => {}); // file:// â€” silently ignore, rely on embedded data
+      }).catch(() => {}); // file:// ¡ª silently ignore, rely on embedded data
   }
 
   function colorize(line) {
-    if (/error|fail|é”™è¯¯|å¤±è´¥/i.test(line)) return '<span class="err">' + esc(line) + '</span>';
-    if (/warn|warning|è­¦å‘Š/i.test(line)) return '<span class="warn">' + esc(line) + '</span>';
+    if (/error|fail|´íÎó|Ê§°Ü/i.test(line)) return '<span class="err">' + esc(line) + '</span>';
+    if (/warn|warning|¾¯¸æ/i.test(line)) return '<span class="warn">' + esc(line) + '</span>';
     if (/^\[STDERR\]/.test(line)) return '<span class="err">' + esc(line) + '</span>';
     return esc(line);
   }
@@ -213,7 +213,7 @@
     renderTasks(tasks);
     highlightStages(tasks);
     document.getElementById('worktree-count').textContent = tasks.filter(t => t.status==='running'||t.status==='pr_created').length;
-    document.getElementById('refreshed').textContent = 'æ›´æ–°äº '+new Date().toLocaleTimeString('zh-CN')+' Â· è‡ªåŠ¨åˆ·æ–° 10s';
+    document.getElementById('refreshed').textContent = '¸üĞÂÓÚ '+new Date().toLocaleTimeString('zh-CN')+' ¡¤ ×Ô¶¯Ë¢ĞÂ 10s';
     pollProgress();
   }
 

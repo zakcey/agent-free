@@ -1,4 +1,4 @@
-# finish-agent.ps1 â€” After manual VSCode coding is done, handle commit + push + PR
+# finish-agent.ps1 â€?After manual VSCode coding is done, handle commit + push + PR
 # Usage: .\finish-agent.ps1 -TaskName "countdown-timer"
 
 param(
@@ -33,7 +33,7 @@ Push-Location $Worktree
 # 1. Check for changes
 $changes = git status --porcelain
 if (-not $changes) {
-    Write-Host "No changes to commit â€” skipping to PR creation" -ForegroundColor Yellow
+    Write-Host "No changes to commit â€?skipping to PR creation" -ForegroundColor Yellow
 } else {
     # 2. Stage + commit
     git add -A
@@ -78,10 +78,10 @@ if ($pr) {
 Pop-Location
 
 # Sync dashboard
-$CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-swarm-data.json"
+$CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-free-data.json"
 try { Copy-Item $Registry $CanvasDataPath -Force -ErrorAction Stop } catch {}
 & "$ScriptDir\update-dashboard.ps1" 2>$null
-Copy-Item "$ScriptDir\..\agent-swarm-dashboard.html" "$env:USERPROFILE\.openclaw\canvas\documents\agent-swarm\index.html" -Force 2>$null
+Copy-Item "$ScriptDir\..\agent-free-dashboard.html" "$env:USERPROFILE\.openclaw\canvas\documents\agent-free\index.html" -Force 2>$null
 
 Write-Host ""
 Write-Host "=== Done: PR #$($pr.number) ===" -ForegroundColor Cyan

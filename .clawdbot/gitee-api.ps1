@@ -1,4 +1,4 @@
-# gitee-api.ps1 â€” Gitee OpenAPI v5 wrapper for agent swarm PR management
+# gitee-api.ps1 â€?Gitee OpenAPI v5 wrapper for Agent Free PR management
 # Supports dynamic owner/repo per task
 # Default globals set here, overridable per-call via -Owner / -Repo
 

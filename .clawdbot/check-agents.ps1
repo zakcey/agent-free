@@ -1,4 +1,4 @@
-# check-agents.ps1 — Agent swarm health check (multi-repo, Gitee native)
+# check-agents.ps1 �?Agent Free health check (multi-repo, Gitee native)
 # Cron: every 10 minutes via OpenClaw
 # Each task carries its own repo/owner info
 
@@ -10,7 +10,7 @@ $Timestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss zzz")
 
 . "$ScriptDir\gitee-api.ps1"
 
-Write-Host "=== Agent Swarm Health Check — $Timestamp ===" -ForegroundColor Cyan
+Write-Host "=== Agent Free Health Check �?$Timestamp ===" -ForegroundColor Cyan
 
 if (-not (Test-Path $Registry)) {
     Write-Host "No active tasks." -ForegroundColor Green
@@ -77,7 +77,7 @@ foreach ($task in $activeTasks) {
         try {
             $pr = Get-GiteePRByNumber -Number $prNumber -Owner $owner -Repo $repo
             $prLabel = "PR #$prNumber ($($pr.state))"
-            Write-Host "  PR:          $prLabel — $($pr.title)"
+            Write-Host "  PR:          $prLabel �?$($pr.title)"
 
             if ($pr.mergeable) {
                 Write-Host "  Mergeable:   Yes" -ForegroundColor Green
@@ -89,7 +89,7 @@ foreach ($task in $activeTasks) {
             $approvalComments = 0
             if ($comments) {
                 $approvalComments = ($comments | Where-Object {
-                    $_.body -match "(?i)(LGTM|approved|looks.good|通过|审查通过|✅)"
+                    $_.body -match "(?i)(LGTM|approved|looks.good|通过|审查通过|�?"
                 }).Count
                 Write-Host "  Reviews:     $($comments.Count) comments ($approvalComments approvals)"
             }
@@ -157,7 +157,7 @@ if ($completedTasks.Count -gt 0) {
 if ($issuesFound -gt 0) { Write-Host "WARN: $issuesFound issue(s)" -ForegroundColor Red }
 
 # Sync dashboard
-$CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-swarm-data.json"
+$CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-free-data.json"
 try { Copy-Item $Registry $CanvasDataPath -Force -ErrorAction Stop } catch {}
 & "$ScriptDir\update-dashboard.ps1" 2>$null
 
