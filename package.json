@@ -1,7 +1,7 @@
 {
-  "name": "openclaw-agent-swarm",
+  "name": "openclaw-agent-free",
   "version": "1.0.0",
-  "description": "OpenClaw Agent Swarm — 一人开发团队工作流编排",
+  "description": "OpenClaw Agent Free — 一人开发团队工作流编排",
   "scripts": {
     "start": "node server.js",
     "test": "echo \"Use .clawdbot/run-agent.ps1 to start tasks\"",
