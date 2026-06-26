@@ -1,3 +1,19 @@
-{
-  "tasks": []
+﻿{
+    "tasks":  [
+                  {
+                      "id":  "smoke-test",
+                      "task":  "smoke-test",
+                      "description":  "Test agent spawn with worktree",
+                      "agent":  "codex",
+                      "branch":  "feature/smoke-test",
+                      "base":  "master",
+                      "worktree":  "C:\\Users\\SZ1021016\\Documents\\Codex\\2026-06-18\\files-mentioned-by-the-user-codex-2\\openclaw-workspace\\.worktrees\\smoke-test",
+                      "stack":  "Node.js, Python, PowerShell",
+                      "status":  "running",
+                      "started":  "2026-06-26T03:35:37Z",
+                      "pr":  null,
+                      "attempts":  0,
+                      "maxAttempts":  3
+                  }
+              ]
 }

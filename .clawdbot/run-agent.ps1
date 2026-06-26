@@ -1,13 +1,13 @@
-# run-agent.ps1 — Spawn a coding agent with git worktree isolation (Windows + Gitee + Codex)
-# Usage: .\run-agent.ps1 -TaskName "add-dark-mode" -Description "Add dark mode toggle to settings" [-Base "master"]
+# run-agent.ps1 - Spawn a coding agent with git worktree isolation
+# Usage: .\run-agent.ps1 -TaskName "add-dark-mode" -Description "Add dark mode"
 param(
     [Parameter(Mandatory)] [string]$TaskName,
     [Parameter(Mandatory)] [string]$Description,
     [string]$Base = "master",
-    [string]$Agent = "codex"  # codex | claude | auto
+    [string]$Agent = "codex"
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 $ScriptDir = Split-Path $PSCommandPath -Parent
 $RepoRoot = Resolve-Path "$ScriptDir\.."
 $WorktreeDir = "$RepoRoot\.worktrees\$TaskName"
@@ -15,58 +15,49 @@ $Branch = "feature/$TaskName"
 $Registry = "$ScriptDir\active-tasks.json"
 $Timestamp = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 
-# Load Gitee API
 . "$ScriptDir\gitee-api.ps1"
 
-Write-Host "╔══════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║   Clawdbot Agent Spawner (Win)       ║" -ForegroundColor Cyan
-Write-Host "╚══════════════════════════════════════╝" -ForegroundColor Cyan
-Write-Host ""
-Write-Host "  Task:       $TaskName"
-Write-Host "  Branch:     $Branch (← $Base)"
-Write-Host "  Agent:      $Agent"
-Write-Host "  Worktree:   $WorktreeDir"
+Write-Host "=== Clawdbot Agent Spawner (Windows) ===" -ForegroundColor Cyan
+Write-Host "Task:       $TaskName"
+Write-Host "Branch:     $Branch (from $Base)"
+Write-Host "Agent:      $Agent"
+Write-Host "Worktree:   $WorktreeDir"
 
-# ── 1. Create git worktree ──
+# 1. Create git worktree
 Push-Location $RepoRoot
 try {
-    # Ensure base branch is available
     git fetch origin $Base 2>$null
 
-    # Remove stale worktree if exists
     if (Test-Path $WorktreeDir) {
-        Write-Host "  Removing stale worktree..." -ForegroundColor Yellow
+        Write-Host "Removing stale worktree..." -ForegroundColor Yellow
         git worktree remove "$WorktreeDir" --force 2>$null
     }
 
-    git worktree add "$WorktreeDir" -b $Branch "origin/$Base" 2>$null
+    $result = git worktree add "$WorktreeDir" -b $Branch "origin/$Base" 2>&1
     if ($LASTEXITCODE -ne 0) {
-        git worktree add "$WorktreeDir" -b $Branch $Base 2>$null
+        # Git writes normal output to stderr on Windows, retry with local base
+        if (-not (Test-Path "$WorktreeDir")) {
+            git worktree add "$WorktreeDir" -b $Branch $Base 2>&1 | Out-Null
+        }
     }
-    Write-Host "  ✔ Worktree created" -ForegroundColor Green
+    Write-Host "[OK] Worktree created" -ForegroundColor Green
 } catch {
-    Write-Host "  ⚠ Worktree: $_" -ForegroundColor Yellow
+    Write-Host "[WARN] Worktree: $_" -ForegroundColor Yellow
 }
 Pop-Location
 
-# ── 2. Detect tech stack ──
+# 2. Detect tech stack
 Push-Location $WorktreeDir
 $stack = @()
-if (Test-Path "package.json") {
-    $pkg = Get-Content package.json | ConvertFrom-Json
-    $stack += "Node.js"
-    if ($pkg.dependencies.PSObject.Properties.Name -contains "react") { $stack += "React" }
-    if ($pkg.dependencies.PSObject.Properties.Name -contains "vue") { $stack += "Vue" }
-}
+if (Test-Path "package.json") { $stack += "Node.js" }
 if (Get-ChildItem *.py -ErrorAction SilentlyContinue) { $stack += "Python" }
 if (Get-ChildItem *.ps1 -ErrorAction SilentlyContinue) { $stack += "PowerShell" }
-if (Get-ChildItem *.html -ErrorAction SilentlyContinue) { $stack += "HTML/JS" }
 $stackStr = ($stack | Select-Object -Unique) -join ", "
-if (-not $stackStr) { $stackStr = "generic (check files)" }
+if (-not $stackStr) { $stackStr = "generic" }
 Pop-Location
-Write-Host "  Stack:      $stackStr"
+Write-Host "Stack:      $stackStr"
 
-# ── 3. Register task ──
+# 3. Register task
 $taskEntry = [ordered]@{
     id          = $TaskName
     task        = $TaskName
@@ -90,62 +81,43 @@ $registryData = if (Test-Path $Registry) {
 $registryData.tasks = @($registryData.tasks | Where-Object { $_.task -ne $TaskName })
 $registryData.tasks += $taskEntry
 $registryData | ConvertTo-Json -Depth 8 | Set-Content $Registry -Encoding UTF8
-Write-Host "  ✔ Registry updated" -ForegroundColor Green
+Write-Host "[OK] Registry updated" -ForegroundColor Green
 
-# ── 4. Generate Agent Prompt ──
+# 4. Generate prompt for coding agent
 $PROMPT = @"
-You are a coding agent working on: **$TaskName**
+CODING AGENT TASK
+-----------------
+Task: $TaskName
+Description: $Description
 
-## Task Description
-$Description
+Workspace: $WorktreeDir
+Branch: $Branch (based on $Base)
+Stack: $stackStr
 
-## Workspace
-- Root: `$WorktreeDir`
-- Branch: `$Branch` (based on `$Base`)
+GIT RULES:
+1. You are on branch $Branch. NEVER commit to master.
+2. Commit: feat/chore/fix(task): description
+3. Before push: git fetch origin master && git rebase origin/master
+4. NEVER force-push master. Use --force-with-lease on personal branches.
+5. NO credentials, tokens, or large binaries in commits.
 
-## Tech Stack
-$stackStr
+DELIVERABLES:
+1. Working code in $WorktreeDir
+2. Commits pushed to origin/$Branch
+3. Create PR on Gitee (microscopic-marveler/openclaw-big)
 
-## Git Rules (MANDATORY)
-1. You are on branch `$Branch`. NEVER commit to master.
-2. Commit format: `feat($TaskName): <description>` or `fix($TaskName): <description>`
-3. Before pushing: `git fetch origin master && git rebase origin/master`
-4. NEVER force-push master. Personal branches: `--force-with-lease` only.
-5. Do NOT commit credentials, tokens, or large binaries.
-
-## Deliverables
-1. Working code changes in `$WorktreeDir`
-2. All changes committed with clear messages
-3. Branch pushed: `git push origin $Branch`
-4. PR created on Gitee (repo: microscopic-marveler/openclaw-big)
-
-## How to Create PR
-When done, run PowerShell:
-```powershell
-. .\.clawdbot\gitee-api.ps1
-New-GiteePR -Title "feat: $Description" -Head "$Branch" -Body "## Changes`n`n$Description`n`n## Testing`n`n- [ ] Tested locally"
-```
-
-## Constraints
-- Focus on the task. Don't refactor unrelated code.
-- If blocked, explain why and exit cleanly.
-- Add comments for non-obvious logic.
+CONSTRAINTS:
+- Focus on the task only
+- If blocked, explain and exit cleanly
 "@
 
-# ── 5. Summary ──
+# 5. Summary
 Write-Host ""
-Write-Host "═══ Agent Ready ═══" -ForegroundColor Cyan
-Write-Host "  Worktree: $WorktreeDir"
-Write-Host "  Branch:   $Branch (pushed? no)"
-Write-Host "  Registry: $Registry"
-Write-Host ""
-Write-Host "Next steps:" -ForegroundColor Yellow
-Write-Host "  1. Spawn Codex agent with the prompt below"
-Write-Host "  2. Agent codes → commits → pushes → creates PR"
-Write-Host "  3. Cron checks every 10 min for DoD"
+Write-Host "=== Agent Ready ===" -ForegroundColor Cyan
+Write-Host "Worktree: $WorktreeDir"
+Write-Host "Branch:   $Branch"
 Write-Host ""
 
-# Return data for orchestrator
 return @{
     TaskName = $TaskName
     Worktree = $WorktreeDir
