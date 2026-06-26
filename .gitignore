@@ -4,3 +4,4 @@ node_modules/
 *.png
 __pycache__/
 *.pyc
+.agent-logs/

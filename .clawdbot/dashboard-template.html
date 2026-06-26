@@ -6,31 +6,14 @@
 <title>Agent Swarm 控制台</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #0d1117;
-    color: #c9d1d9;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    padding: 24px;
-    min-height: 100vh;
-  }
-  .header {
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 24px;
-  }
+  body { background: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; padding: 24px; min-height: 100vh; }
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
   .header h1 { font-size: 22px; color: #58a6ff; }
   .status-bar { display: flex; gap: 16px; font-size: 13px; color: #8b949e; }
   .status-bar span { background: #161b22; padding: 4px 12px; border-radius: 12px; border: 1px solid #30363d; }
   .status-bar .ok { color: #3fb950; }
-  .status-bar .warn { color: #d2991d; }
-  .pipeline {
-    display: flex; gap: 12px; margin-bottom: 32px;
-    overflow-x: auto; padding: 8px 0;
-  }
-  .stage {
-    flex: 1; min-width: 140px;
-    background: #161b22; border: 1px solid #30363d;
-    border-radius: 8px; padding: 16px; text-align: center;
-  }
+  .pipeline { display: flex; gap: 12px; margin-bottom: 24px; overflow-x: auto; padding: 8px 0; }
+  .stage { flex: 1; min-width: 140px; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 16px; text-align: center; }
   .stage .icon { font-size: 28px; margin-bottom: 8px; }
   .stage .label { font-size: 12px; color: #8b949e; margin-bottom: 4px; }
   .stage .value { font-size: 14px; font-weight: 600; }
@@ -38,44 +21,44 @@
   .stage.done .value { color: #3fb950; }
   .stage.active { border-color: #1f6feb; background: #0d111d; animation: pulse 2s infinite; }
   .stage.active .value { color: #58a6ff; }
-  .stage.fail { border-color: #da3633; background: #1a0d0d; }
-  .stage.fail .value { color: #f85149; }
-  @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(31, 111, 235, 0.3); }
-    50% { box-shadow: 0 0 0 6px rgba(31, 111, 235, 0); }
-  }
-  .queue-title {
-    font-size: 16px; color: #58a6ff; margin-bottom: 12px;
-    display: flex; align-items: center; gap: 8px;
-  }
+  @keyframes pulse { 0%,100%{box-shadow: 0 0 0 0 rgba(31,111,235,.3)} 50%{box-shadow: 0 0 0 6px rgba(31,111,235,0)} }
+
+  /* Progress section */
+  .progress-section { display: none; margin-bottom: 24px; background: #161b22; border: 1px solid #1f6feb; border-radius: 8px; padding: 18px; }
+  .progress-section.visible { display: block; }
+  .progress-section .stage-label { font-size: 14px; color: #58a6ff; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .progress-section .stage-pct { font-size: 24px; font-weight: 700; color: #58a6ff; }
+  .progress-bar { height: 6px; background: #21262d; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #1f6feb, #58a6ff); border-radius: 3px; transition: width 0.5s ease; }
+  .progress-msg { font-size: 13px; color: #8b949e; }
+
+  /* Log panel */
+  .log-section { display: none; margin-bottom: 24px; }
+  .log-section.visible { display: block; }
+  .log-header { font-size: 14px; color: #58a6ff; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .log-header .dot { width: 8px; height: 8px; border-radius: 50%; background: #3fb950; animation: pulse-dot 1s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .log-console { background: #0a0e14; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; font-size: 12px; line-height: 1.6; max-height: 240px; overflow-y: auto; color: #7ee787; white-space: pre-wrap; word-break: break-all; }
+  .log-console .dim { color: #484f58; }
+  .log-console .warn { color: #d2991d; }
+  .log-console .err { color: #f85149; }
+
+  .queue-title { font-size: 16px; color: #58a6ff; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
   .queue-title .count { background: #1f6feb; color: white; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
   .tasks { display: flex; flex-direction: column; gap: 8px; }
-  .task {
-    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
-    padding: 14px 18px; display: flex; align-items: center; gap: 14px;
-  }
+  .task { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; }
   .task.done { opacity: 0.6; }
-  .task-indicator {
-    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
-  }
+  .task-indicator { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .task-indicator.running { background: #58a6ff; animation: pulse-dot 1s infinite; }
-  .task-indicator.pending { background: #8b949e; }
   .task-indicator.done { background: #3fb950; }
   .task-indicator.failed { background: #f85149; }
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
   .task-info { flex: 1; min-width: 0; }
   .task-info .name { font-size: 14px; font-weight: 600; }
   .task-info .desc { font-size: 12px; color: #8b949e; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .task-meta { display: flex; gap: 12px; font-size: 12px; color: #8b949e; align-items: center; }
   .task-meta .branch { background: #1a1e2e; color: #58a6ff; padding: 2px 8px; border-radius: 4px; font-family: monospace; }
   .task-meta .pr a { color: #58a6ff; text-decoration: none; }
-  .task-meta .pr a:hover { text-decoration: underline; }
-  .task-meta .status-badge {
-    padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
-  }
+  .status-badge { padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
   .status-badge.running { background: #0d419d; color: #58a6ff; }
   .status-badge.pr_created { background: #0d419d; color: #79c0ff; }
   .status-badge.done { background: #0d3330; color: #3fb950; }
@@ -96,54 +79,34 @@
 </div>
 
 <div class="pipeline" id="pipeline">
-  <div class="stage" id="stage-define">
-    <div class="icon">📝</div>
-    <div class="label">1. 定义需求</div>
-    <div class="value">你 → 迪仔</div>
-  </div>
-  <div class="stage" id="stage-spawn">
-    <div class="icon">🚀</div>
-    <div class="label">2. Spawn Agent</div>
-    <div class="value">Worktree + 分支</div>
-  </div>
-  <div class="stage" id="stage-code">
-    <div class="icon">💻</div>
-    <div class="label">3. Codex 编码</div>
-    <div class="value">隔离环境编码</div>
-  </div>
-  <div class="stage" id="stage-pr">
-    <div class="icon">🔀</div>
-    <div class="label">4. 创建 PR</div>
-    <div class="value">推送 + Gitee API</div>
-  </div>
-  <div class="stage" id="stage-check">
-    <div class="icon">🔍</div>
-    <div class="label">5. 自动检查</div>
-    <div class="value">Cron 巡检</div>
-  </div>
-  <div class="stage" id="stage-review">
-    <div class="icon">👀</div>
-    <div class="label">6. 人工审查</div>
-    <div class="value">DoD 通知 → 合并</div>
-  </div>
-  <div class="stage" id="stage-done">
-    <div class="icon">✅</div>
-    <div class="label">7. 完成清理</div>
-    <div class="value">合并 + 清理 worktree</div>
-  </div>
+  <div class="stage done" id="stage-define"><div class="icon">📝</div><div class="label">1. 需求</div><div class="value">定义</div></div>
+  <div class="stage" id="stage-spawn"><div class="icon">🚀</div><div class="label">2. Spawn</div><div class="value">Worktree</div></div>
+  <div class="stage" id="stage-code"><div class="icon">💻</div><div class="label">3. Codex</div><div class="value">编码</div></div>
+  <div class="stage" id="stage-pr"><div class="icon">🔀</div><div class="label">4. PR</div><div class="value">创建</div></div>
+  <div class="stage" id="stage-check"><div class="icon">🔍</div><div class="label">5. 巡检</div><div class="value">Cron</div></div>
+  <div class="stage" id="stage-review"><div class="icon">👀</div><div class="label">6. 审查</div><div class="value">DoD</div></div>
+  <div class="stage" id="stage-done"><div class="icon">✅</div><div class="label">7. 完成</div><div class="value">清理</div></div>
 </div>
 
-<div class="queue-title">
-  任务队列 <span class="count" id="task-count">0</span>
-</div>
-<div class="tasks" id="task-list">
-  <div class="empty">暂无活跃任务。给老大一个需求就开干 🫡</div>
+<div class="progress-section" id="progress-section">
+  <div class="stage-label">
+    <span id="progress-stage">准备中</span>
+    <span class="stage-pct" id="progress-pct">0%</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="progress-msg" id="progress-msg">等待 Codex 启动...</div>
 </div>
 
+<div class="log-section" id="log-section">
+  <div class="log-header"><span class="dot"></span> 实时日志 <span style="font-weight:normal;color:#8b949e" id="log-count">0 行</span></div>
+  <div class="log-console" id="log-console"><span class="dim">等待工作区日志文件...</span></div>
+</div>
+
+<div class="queue-title">任务队列 <span class="count" id="task-count">0</span></div>
+<div class="tasks" id="task-list"><div class="empty">暂无活跃任务。给老大一个需求就开干 🫡</div></div>
 <div class="refreshed" id="refreshed">加载中...</div>
 
 <script>
-  // Data embedded at build time by agent swarm scripts
   const EMBEDDED = __DATA_PLACEHOLDER__;
 
   const statusMap = {
@@ -153,35 +116,31 @@
     failed: { cls: 'failed', label: '失败', stage: 2 },
   };
 
+  const stageIds = ['stage-spawn','stage-code','stage-pr','stage-check','stage-review','stage-done'];
+
+  let currentTask = null;
+  let logPollInt = null;
+
   function highlightStages(tasks) {
-    const stages = document.querySelectorAll('.stage');
-    stages.forEach(s => {
-      s.classList.remove('done', 'active', 'fail');
-    });
-
-    // Always mark stage 0 as done (human defines)
-    document.getElementById('stage-define').classList.add('done');
-
-    let maxStage = 0;
-    let hasActive = false;
-    tasks.forEach(t => {
-      const s = statusMap[t.status] || { stage: 0, cls: 'running' };
-      if (s.cls === 'running') hasActive = true;
-      if (s.stage > maxStage) maxStage = s.stage;
-    });
-
-    for (let i = 1; i <= maxStage; i++) {
-      const el = document.getElementById(['stage-spawn','stage-code','stage-pr','stage-check','stage-review','stage-done'][i-1]);
-      if (!el) continue;
-      if (i <= maxStage - 1 || (!hasActive && i === maxStage)) {
-        el.classList.add('done');
-      } else if (i === maxStage && hasActive) {
-        el.classList.add('active');
-      }
-    }
-
-    if (tasks.length === 0) {
-      // Show full pipeline dimmed
+    stageIds.forEach(id => { const el = document.getElementById(id); if (el) { el.classList.remove('done','active'); } });
+    const active = tasks.filter(t => t.status === 'running');
+    if (active.length > 0) {
+      stageIds.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (i === 0) el.classList.add('done');
+          else if (i === 1) el.classList.add('active');
+        }
+      });
+    } else {
+      const maxDone = tasks.reduce((m, t) => {
+        const s = statusMap[t.status];
+        return s && s.stage > m ? s.stage : m;
+      }, 0);
+      stageIds.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (el && i < maxDone) el.classList.add('done');
+      });
     }
   }
 
@@ -189,39 +148,74 @@
     const container = document.getElementById('task-list');
     const count = document.getElementById('task-count');
     count.textContent = tasks.length;
-
     if (tasks.length === 0) {
       container.innerHTML = '<div class="empty">暂无活跃任务。给老大一个需求就开干 🫡</div>';
       return;
     }
-
     container.innerHTML = tasks.map(t => {
       const s = statusMap[t.status] || { cls: 'running', label: t.status };
       const prLink = t.pr ? `<a href="https://gitee.com/microscopic-marveler/openclaw-big/pulls/${t.pr}" target="_blank">PR #${t.pr}</a>` : '—';
-      return `<div class="task ${s.cls === 'done' ? 'done' : ''}">
-        <div class="task-indicator ${s.cls}"></div>
-        <div class="task-info">
-          <div class="name">${esc(t.task || t.id)}</div>
-          <div class="desc">${esc(t.description || '')}</div>
-        </div>
-        <div class="task-meta">
-          <span class="branch">${esc(t.branch || '—')}</span>
-          <span class="pr">${prLink}</span>
-          <span class="status-badge ${s.cls}">${s.label}</span>
-        </div>
-      </div>`;
+      return `<div class="task ${s.cls==='done'?'done':''}"><div class="task-indicator ${s.cls}"></div><div class="task-info"><div class="name">${esc(t.task||t.id)}</div><div class="desc">${esc(t.description||'')}</div></div><div class="task-meta"><span class="branch">${esc(t.branch||'—')}</span><span class="pr">${prLink}</span><span class="status-badge ${s.cls}">${s.label}</span></div></div>`;
     }).join('');
   }
 
-  function esc(s) { return String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c])); }
+  function esc(s) { return String(s).replace(/[<>&\"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','\"':'&quot;',\"'\":'&#39;'}[c])); }
 
-  async function refresh() {
-    // Use embedded data (no network needed — file is regenerated by scripts)
+  // Poll for progress log file
+  function pollProgress() {
+    const tasks = EMBEDDED.tasks || [];
+    const running = tasks.filter(t => t.status === 'running');
+    if (running.length === 0) {
+      document.getElementById('progress-section').classList.remove('visible');
+      document.getElementById('log-section').classList.remove('visible');
+      return;
+    }
+    const task = running[0];
+    document.getElementById('progress-section').classList.add('visible');
+    document.getElementById('log-section').classList.add('visible');
+
+    // Try reading progress from registry (if available from embedded)
+    if (task.progress) {
+      const p = task.progress;
+      document.getElementById('progress-stage').textContent = p.stage || '编码中';
+      document.getElementById('progress-pct').textContent = (p.percent || 0) + '%';
+      document.getElementById('progress-fill').style.width = (p.percent || 0) + '%';
+      document.getElementById('progress-msg').textContent = p.message || '';
+    }
+
+    // Try reading agent log via fetch (works on Gateway, fails silently on file://)
+    const taskId = task.id || task.task;
+    fetch('/__openclaw__/canvas/agent-logs/' + taskId + '.progress.json?_=' + Date.now())
+      .then(r => r.json())
+      .then(p => {
+        document.getElementById('progress-stage').textContent = p.stage || '编码中';
+        document.getElementById('progress-pct').textContent = (p.percent || 0) + '%';
+        document.getElementById('progress-fill').style.width = (p.percent || 0) + '%';
+        document.getElementById('progress-msg').textContent = p.message || '';
+        if (p.logLines && p.logLines.length > 0) {
+          const console = document.getElementById('log-console');
+          console.innerHTML = p.logLines.map(l => colorize(l)).join('\n');
+          console.scrollTop = console.scrollHeight;
+          document.getElementById('log-count').textContent = p.logLines.length + ' 行';
+        }
+      }).catch(() => {}); // file:// — silently ignore, rely on embedded data
+  }
+
+  function colorize(line) {
+    if (/error|fail|错误|失败/i.test(line)) return '<span class="err">' + esc(line) + '</span>';
+    if (/warn|warning|警告/i.test(line)) return '<span class="warn">' + esc(line) + '</span>';
+    if (/^\[STDERR\]/.test(line)) return '<span class="err">' + esc(line) + '</span>';
+    return esc(line);
+  }
+
+  function refresh() {
     const tasks = EMBEDDED.tasks || [];
     renderTasks(tasks);
     highlightStages(tasks);
-    document.getElementById('worktree-count').textContent = tasks.filter(t => t.status === 'running' || t.status === 'pr_created').length;
-    document.getElementById('refreshed').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN') + ' · 自动刷新 10s (文件直接打开)';
+    document.getElementById('worktree-count').textContent = tasks.filter(t => t.status==='running'||t.status==='pr_created').length;
+    document.getElementById('refreshed').textContent = '更新于 '+new Date().toLocaleTimeString('zh-CN')+' · 自动刷新 10s';
+    pollProgress();
+  }
 
   refresh();
   setInterval(refresh, 10000);
