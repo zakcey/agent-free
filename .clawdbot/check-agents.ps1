@@ -195,5 +195,8 @@ try {
     Write-Host "[DASHBOARD] Sync failed: $_" -ForegroundColor DarkGray
 }
 
+# Regenerate workspace dashboard HTML
+& "$ScriptDir\update-dashboard.ps1" 2>$null
+
 Write-Host "=== Check complete ===" -ForegroundColor Cyan
 exit $issuesFound

@@ -125,6 +125,9 @@ try {
     Write-Host "[DASHBOARD] Data synced to canvas" -ForegroundColor DarkGray
 } catch {}
 
+# Regenerate workspace dashboard HTML
+& "$ScriptDir\update-dashboard.ps1" 2>$null
+
 return @{
     TaskName = $TaskName
     Worktree = $WorktreeDir
