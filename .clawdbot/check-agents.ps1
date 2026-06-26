@@ -1,7 +1,7 @@
-# check-agents.ps1 — Health check for all active agent sessions (Windows-native)
-# Checks: worktree existence, branch status, PR/CI/reviews via gh CLI
-# Cron: every 10 minutes via OpenClaw (already set)
-# Exit 0 = ok, 1 = issues found
+# check-agents.ps1 — Agent swarm health check (Windows + Gitee native)
+# Cron: every 10 minutes via OpenClaw
+# Checks: worktree, branch pushed, PR state, mergeability, comments
+# Only alerts on Definition of Done or critical failures
 
 param([switch]$Quiet)
 
@@ -10,35 +10,38 @@ $RepoRoot = Resolve-Path "$ScriptDir\.."
 $Registry = "$ScriptDir\active-tasks.json"
 $Timestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss zzz")
 
+# Load Gitee API
+. "$ScriptDir\gitee-api.ps1"
+
 Write-Host "=== Agent Swarm Health Check — $Timestamp ===" -ForegroundColor Cyan
 
+if (-not $env:GITEE_TOKEN) {
+    Write-Host "⚠ GITEE_TOKEN not set. PR/CI checks unavailable." -ForegroundColor Yellow
+}
+
 if (-not (Test-Path $Registry)) {
-    Write-Host "No active tasks registry." -ForegroundColor Green
-    exit 0
-}
-
-try {
-    $data = Get-Content $Registry -Raw | ConvertFrom-Json
-} catch {
-    Write-Host "Registry parse error: $_" -ForegroundColor Red
-    exit 1
-}
-
-$tasks = @($data.tasks)
-if ($tasks.Count -eq 0) {
     Write-Host "No active tasks." -ForegroundColor Green
     exit 0
 }
 
-Write-Host "Active tasks: $($tasks.Count)"
+try { $data = Get-Content $Registry -Raw | ConvertFrom-Json }
+catch { Write-Host "Registry parse error" -ForegroundColor Red; exit 1 }
+
+$tasks = @($data.tasks)
+$activeTasks = $tasks | Where-Object { $_.status -ne "merged" -and $_.status -ne "completed" }
+
+if ($activeTasks.Count -eq 0) {
+    Write-Host "No active tasks." -ForegroundColor Green
+    exit 0
+}
+
+Write-Host "Active tasks: $($activeTasks.Count)"
 Write-Host ""
 
 $issuesFound = 0
 $completedTasks = @()
 
-foreach ($task in $tasks) {
-    if ($task.status -eq "merged" -or $task.status -eq "completed") { continue }
-
+foreach ($task in $activeTasks) {
     Write-Host "── $($task.task)" -ForegroundColor Yellow
     Write-Host "  Description: $($task.description)"
 
@@ -50,17 +53,21 @@ foreach ($task in $tasks) {
         $issuesFound++
     }
 
-    # Check 2: Branch exists
+    # Check 2: Branch pushed to remote
     Push-Location $RepoRoot
     $branchExists = $false
     try {
-        $null = git rev-parse --verify "origin/$($task.branch)" 2>$null
-        if ($LASTEXITCODE -eq 0) { $branchExists = $true }
+        if ($env:GITEE_TOKEN) {
+            $remoteBranch = Get-GiteeBranch -Branch $task.branch
+            if ($remoteBranch) { $branchExists = $true }
+        }
     } catch {}
-    try {
-        $null = git rev-parse --verify $task.branch 2>$null
-        if ($LASTEXITCODE -eq 0) { $branchExists = $true }
-    } catch {}
+    if (-not $branchExists) {
+        try {
+            $null = git rev-parse --verify "origin/$($task.branch)" 2>$null
+            if ($LASTEXITCODE -eq 0) { $branchExists = $true }
+        } catch {}
+    }
     Pop-Location
 
     if ($branchExists) {
@@ -69,52 +76,61 @@ foreach ($task in $tasks) {
         Write-Host "  Branch:      ⚠ not pushed yet" -ForegroundColor Yellow
     }
 
-    # Check 3: PR via gh CLI
+    # Check 3: PR via Gitee API
     $prNumber = $null
     if ($task.pr -and $task.pr -ne "null") {
-        $prNumber = $task.pr
-    } else {
+        $prNumber = [int]$task.pr
+    } elseif ($env:GITEE_TOKEN -and $branchExists) {
         try {
-            $prResult = gh pr list --head $task.branch --state open --json number --jq '.[0].number' 2>$null | Out-String
-            $prResult = $prResult.Trim()
-            if ($prResult -match '^\d+$') { $prNumber = $prResult }
+            $prs = Get-GiteePR -Head $task.branch
+            if ($prs -and $prs.Count -gt 0) {
+                $prNumber = $prs[0].number
+            }
         } catch {}
     }
 
     if ($prNumber) {
         try {
-            $prData = gh pr view $prNumber --json state,title,statusCheckRollup,reviews 2>$null | ConvertFrom-Json
-            Write-Host "  PR:          #$prNumber ($($prData.state))"
+            $pr = Get-GiteePRByNumber -Number $prNumber
+            Write-Host "  PR:          #$prNumber ($($pr.state)) — $($pr.title)"
 
-            # CI checks
-            $ciChecks = @($prData.statusCheckRollup)
-            $ciPassed = ($ciChecks | Where-Object { $_.status -eq "COMPLETED" -and $_.conclusion -eq "SUCCESS" }).Count
-            $ciTotal = $ciChecks.Count
-            $ciColor = if ($ciPassed -eq $ciTotal -and $ciTotal -gt 0) { "Green" } else { "Yellow" }
-            Write-Host "  CI:          $ciPassed/$ciTotal passed" -ForegroundColor $ciColor
+            # Mergeability
+            if ($pr.mergeable) {
+                Write-Host "  Mergeable:   ✔ Yes" -ForegroundColor Green
+            } else {
+                Write-Host "  Mergeable:   ✘ Conflicts" -ForegroundColor Red
+            }
 
-            # Reviews
-            $reviews = @($prData.reviews)
-            $approvals = ($reviews | Where-Object { $_.state -eq "APPROVED" }).Count
-            Write-Host "  Reviews:     $approvals approved"
+            # Comments as review proxy
+            $comments = Get-GiteePRComments -Number $prNumber
+            $approvalComments = 0
+            if ($comments) {
+                $approvalComments = ($comments | Where-Object { $_.body -match "(?i)(LGTM|approved|looks.good|通过|审查通过|✅)" }).Count
+                Write-Host "  Reviews:     $($comments.Count) comments ($approvalComments approvals)"
+            }
 
-            # DoD check
-            $ciAllGreen = ($ciPassed -eq $ciTotal -and $ciTotal -gt 0)
-            $reviewsOk = ($approvals -ge 3)
+            # ── Definition of Done (Gitee adapted) ──
+            $dodMergeable = $pr.mergeable -eq $true
+            $dodReviewed = $approvalComments -ge 1  # Gitee lacks formal review system, use comment approval as proxy
+            $dodState = $pr.state -eq "open"
 
-            if ($ciAllGreen -and $reviewsOk -and $prData.state -eq "OPEN") {
+            if ($dodMergeable -and $dodReviewed -and $dodState) {
                 Write-Host "  ✔ DEFINITION OF DONE MET!" -ForegroundColor Green
                 $completedTasks += @{
                     task     = $task.task
                     prNumber = $prNumber
-                    prTitle  = $prData.title
+                    prTitle  = $pr.title
                     branch   = $task.branch
                 }
             } else {
-                Write-Host "  Still in progress" -ForegroundColor Gray
+                $missing = @()
+                if (-not $dodMergeable) { $missing += "mergeable" }
+                if (-not $dodReviewed) { $missing += "approved" }
+                if (-not $dodState) { $missing += "open" }
+                Write-Host "  In progress (missing: $($missing -join ', '))" -ForegroundColor Gray
             }
         } catch {
-            Write-Host "  PR:          #$prNumber (gh CLI error)" -ForegroundColor Yellow
+            Write-Host "  PR:          #$prNumber (API error)" -ForegroundColor Yellow
         }
     } else {
         Write-Host "  PR:          not yet created" -ForegroundColor Gray
@@ -133,9 +149,9 @@ if ($completedTasks.Count -gt 0) {
     foreach ($c in $completedTasks) {
         Write-Host "→ DoD: PR #$($c.prNumber) ($($c.task)) Ready for merge" -ForegroundColor Green
 
-        # Feishu webhook if configured
+        # Feishu webhook (if configured)
         if ($env:FEISHU_WEBHOOK_URL) {
-            $body = @{
+            $card = @{
                 msg_type = "interactive"
                 card = @{
                     header = @{
@@ -146,20 +162,22 @@ if ($completedTasks.Count -gt 0) {
                         @{
                             tag = "div"
                             text = @{
-                                content = "**$($c.prTitle)**`nBranch: ``$($c.branch)`` `nCI: ✅ Reviews: ✅ `nTask: $($c.task)"
+                                content = "**$($c.prTitle)**`nBranch: ``$($c.branch)`` `nMergeable: ✅ Comments: ✅ `nTask: $($c.task)"
                                 tag = "lark_md"
                             }
                         }
                     )
                 }
-            } | ConvertTo-Json -Depth 6
+            } | ConvertTo-Json -Depth 6 -Compress
 
             try {
-                Invoke-RestMethod -Uri $env:FEISHU_WEBHOOK_URL -Method Post -Body $body -ContentType "application/json" | Out-Null
+                Invoke-RestMethod -Uri $env:FEISHU_WEBHOOK_URL -Method Post -Body $card -ContentType "application/json" | Out-Null
                 Write-Host "  ↳ Feishu notification sent" -ForegroundColor Green
             } catch {
-                Write-Host "  ↳ Feishu notification failed: $_" -ForegroundColor Red
+                Write-Host "  ↳ Feishu send failed: $_" -ForegroundColor Red
             }
+        } else {
+            Write-Host "  (no webhook configured — set `$env:FEISHU_WEBHOOK_URL to enable)" -ForegroundColor Gray
         }
     }
 }
