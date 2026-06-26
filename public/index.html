@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Swarm Dashboard Pro</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --line: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --dim: #484f58;
+    --blue: #58a6ff;
+    --blue-strong: #1f6feb;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    padding: 24px;
+  }
+
+  .shell { max-width: 1440px; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+  h1 { margin: 0 0 5px; color: var(--blue); font-size: 24px; font-weight: 700; letter-spacing: 0; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+  .status-bar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+  .status-chip { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--muted); padding: 5px 11px; font-size: 12px; white-space: nowrap; }
+  .status-chip strong { color: var(--green); font-weight: 600; }
+
+  .pipeline { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+  .stage { min-height: 104px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 14px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .stage-index { color: var(--dim); font: 12px Consolas, monospace; }
+  .stage-name { color: var(--muted); font-size: 13px; }
+  .stage-value { color: var(--text); font-size: 15px; font-weight: 700; }
+  .stage.done { border-color: #238636; background: #0d1a12; }
+  .stage.done .stage-value { color: var(--green); }
+  .stage.active { border-color: var(--blue-strong); background: #0d1524; animation: pulse 2s infinite; }
+  .stage.active .stage-value { color: var(--blue); }
+  @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(31, 111, 235, .28); } 50% { box-shadow: 0 0 0 6px rgba(31, 111, 235, 0); } }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 18px; align-items: start; }
+  .panel { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); padding: 13px 15px; }
+  .panel-title { margin: 0; color: var(--blue); font-size: 15px; font-weight: 700; }
+  .count { min-width: 24px; border-radius: 999px; background: var(--blue-strong); color: #fff; text-align: center; padding: 2px 8px; font-size: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { padding: 12px 14px; border-bottom: 1px solid #21262d; text-align: left; font-size: 13px; vertical-align: top; }
+  th { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+  tr:last-child td { border-bottom: 0; }
+  .task-name { color: var(--text); font-weight: 700; }
+  .task-desc { max-width: 420px; color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 3px; }
+  .branch { display: inline-block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; border-radius: 4px; background: #1a1f2d; color: var(--blue); padding: 3px 7px; font: 12px Consolas, monospace; white-space: nowrap; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .badge { display: inline-flex; align-items: center; border-radius: 4px; padding: 3px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .badge.running { background: #0d419d; color: #79c0ff; }
+  .badge.pr_created { background: #15335b; color: #79c0ff; }
+  .badge.done { background: #0d3330; color: var(--green); }
+  .badge.failed { background: #490202; color: var(--red); }
+  .badge.unknown { background: #21262d; color: var(--muted); }
+
+  .progress-card { padding: 15px; margin-bottom: 18px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .progress-stage { color: var(--blue); font-size: 14px; font-weight: 700; }
+  .progress-pct { color: var(--blue); font-size: 26px; font-weight: 800; }
+  .progress-bar { height: 7px; overflow: hidden; border-radius: 999px; background: #21262d; margin-bottom: 10px; }
+  .progress-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, var(--blue-strong), var(--blue)); transition: width .35s ease; }
+  .progress-msg { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .log-console { height: 420px; overflow-y: auto; background: #090d13; color: #7ee787; padding: 13px; font: 12px/1.55 Consolas, "Cascadia Code", monospace; white-space: pre-wrap; word-break: break-word; }
+  .log-line.warn { color: var(--yellow); }
+  .log-line.err { color: var(--red); }
+  .log-line.dim { color: var(--dim); }
+  .empty { color: var(--dim); padding: 34px 18px; text-align: center; font-size: 14px; }
+  .refreshed { margin-top: 14px; color: var(--dim); font-size: 11px; text-align: right; }
+  .error { color: var(--red) !important; }
+
+  @media (max-width: 980px) {
+    body { padding: 16px; }
+    .header { flex-direction: column; }
+    .status-bar { justify-content: flex-start; }
+    .pipeline { grid-template-columns: repeat(7, 135px); }
+    .grid { grid-template-columns: 1fr; }
+    .log-console { height: 300px; }
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    h1 { font-size: 20px; }
+    .panel-head, .progress-top { align-items: flex-start; flex-direction: column; }
+    .progress-pct { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="header">
+    <div>
+      <h1>Agent Swarm Dashboard Pro</h1>
+      <p class="subtitle">Real-time Codex task monitoring from .clawdbot and .agent-logs</p>
+    </div>
+    <div class="status-bar">
+      <span class="status-chip">API <strong id="api-status">connecting</strong></span>
+      <span class="status-chip">Gitee <strong id="pr-status">ready</strong></span>
+      <span class="status-chip">Refresh <strong>2s</strong></span>
+      <span class="status-chip">Active <strong id="active-count">0</strong></span>
+    </div>
+  </header>
+
+  <section class="pipeline" id="pipeline" aria-label="Agent pipeline"></section>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Task Queue</h2>
+        <span class="count" id="task-count">0</span>
+      </div>
+      <div class="table-wrap" id="task-table"></div>
+    </div>
+
+    <aside>
+      <section class="panel progress-card">
+        <div class="progress-top">
+          <span class="progress-stage" id="progress-stage">No running task</span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-msg" id="progress-msg">Waiting for active Codex output.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Live Log Console</h2>
+          <span class="count" id="log-count">0</span>
+        </div>
+        <div class="log-console" id="log-console"><span class="log-line dim">Waiting for .agent-logs/*.progress.json</span></div>
+      </section>
+    </aside>
+  </section>
+
+  <div class="refreshed" id="refreshed">Loading...</div>
+</main>
+
+<script>
+  const stages = [
+    { key: 'define', label: '需求', value: 'Defined' },
+    { key: 'spawn', label: 'Spawn', value: 'Worktree' },
+    { key: 'code', label: '编码', value: 'Codex' },
+    { key: 'pr', label: 'PR', value: 'Gitee' },
+    { key: 'inspect', label: '巡检', value: 'Checks' },
+    { key: 'review', label: '审查', value: 'Review' },
+    { key: 'done', label: '完成', value: 'Closed' }
+  ];
+
+  const statusMeta = {
+    running: { cls: 'running', label: 'Running', stage: 2 },
+    pr_created: { cls: 'pr_created', label: 'PR Created', stage: 4 },
+    done: { cls: 'done', label: 'Done', stage: 7 },
+    failed: { cls: 'failed', label: 'Failed', stage: 2 },
+    unknown: { cls: 'unknown', label: 'Unknown', stage: 0 }
+  };
+
+  const stageByProgress = { analyzing: 2, coding: 2, testing: 4, committing: 3, completed: 7 };
+
+  renderPipeline(0);
+  refresh();
+  setInterval(refresh, 2000);
+
+  async function refresh() {
+    try {
+      const response = await fetch('/api/tasks', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      const tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      document.getElementById('api-status').textContent = 'online';
+      document.getElementById('api-status').classList.remove('error');
+      render(tasks, data.updatedAt);
+    } catch (error) {
+      document.getElementById('api-status').textContent = 'offline';
+      document.getElementById('api-status').classList.add('error');
+      document.getElementById('refreshed').textContent = 'API error: ' + error.message;
+    }
+  }
+
+  function render(tasks, updatedAt) {
+    const runningTask = tasks.find((task) => task.status === 'running') || tasks.find((task) => task.progress && task.progress.percent > 0 && task.progress.percent < 100);
+    renderPipeline(getPipelineStage(tasks, runningTask));
+    renderProgress(runningTask);
+    renderLogs(runningTask);
+    renderTaskTable(tasks);
+    const activeCount = tasks.filter((task) => ['running', 'pr_created'].includes(task.status)).length;
+    const prCount = tasks.filter((task) => task.pr || task.prUrl).length;
+    document.getElementById('active-count').textContent = activeCount;
+    document.getElementById('pr-status').textContent = prCount ? prCount + ' linked' : 'ready';
+    document.getElementById('refreshed').textContent = 'Updated ' + formatTime(updatedAt) + ' · polling every 2 seconds';
+  }
+
+  function renderPipeline(activeIndex) {
+    document.getElementById('pipeline').innerHTML = stages.map((stage, index) => {
+      const state = index < activeIndex ? 'done' : index === activeIndex ? 'active' : '';
+      return '<div class="stage ' + state + '">' +
+        '<div class="stage-index">' + String(index + 1).padStart(2, '0') + '</div>' +
+        '<div class="stage-name">' + escapeHtml(stage.label) + '</div>' +
+        '<div class="stage-value">' + escapeHtml(stage.value) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function getPipelineStage(tasks, runningTask) {
+    if (runningTask) {
+      const progressStage = String(runningTask.progress && runningTask.progress.stage || '').toLowerCase();
+      return stageByProgress[progressStage] ?? 2;
+    }
+    return tasks.reduce((stage, task) => Math.max(stage, (statusMeta[task.status] || statusMeta.unknown).stage), 0);
+  }
+
+  function renderProgress(task) {
+    const progress = task && task.progress ? task.progress : null;
+    const percent = progress ? clamp(progress.percent, 0, 100) : 0;
+    const stage = progress && progress.stage ? progress.stage : (task ? task.status : 'No running task');
+    const message = progress && progress.message ? progress.message : (task ? task.description || task.task || task.id : 'Waiting for active Codex output.');
+    document.getElementById('progress-stage').textContent = stage;
+    document.getElementById('progress-pct').textContent = percent + '%';
+    document.getElementById('progress-fill').style.width = percent + '%';
+    document.getElementById('progress-msg').textContent = message;
+  }
+
+  function renderLogs(task) {
+    const lines = task && task.progress && Array.isArray(task.progress.logLines) ? task.progress.logLines.slice(-30) : [];
+    const consoleEl = document.getElementById('log-console');
+    document.getElementById('log-count').textContent = lines.length;
+    if (!lines.length) {
+      consoleEl.innerHTML = '<span class="log-line dim">No recent Codex output.</span>';
+      return;
+    }
+    consoleEl.innerHTML = lines.map((line) => '<span class="log-line ' + logClass(line) + '">' + escapeHtml(line) + '</span>').join('\n');
+    consoleEl.scrollTop = consoleEl.scrollHeight;
+  }
+
+  function renderTaskTable(tasks) {
+    document.getElementById('task-count').textContent = tasks.length;
+    const tableEl = document.getElementById('task-table');
+    if (!tasks.length) {
+      tableEl.innerHTML = '<div class="empty">No active tasks. The dashboard is waiting for .clawdbot/active-tasks.json.</div>';
+      return;
+    }
+    tableEl.innerHTML = '<table><thead><tr><th>Task</th><th>Status</th><th>Branch</th><th>PR</th><th>Started</th></tr></thead><tbody>' + tasks.map(renderTaskRow).join('') + '</tbody></table>';
+  }
+
+  function renderTaskRow(task) {
+    const meta = statusMeta[task.status] || { cls: 'unknown', label: task.status || 'Unknown' };
+    const pr = task.prUrl
+      ? '<a href="' + escapeAttribute(task.prUrl) + '" target="_blank" rel="noopener">Gitee PR #' + escapeHtml(task.pr || '') + '</a>'
+      : '<span class="log-line dim">No PR</span>';
+    return '<tr>' +
+      '<td><div class="task-name">' + escapeHtml(task.task || task.id || 'Untitled') + '</div><div class="task-desc">' + escapeHtml(task.description || '') + '</div></td>' +
+      '<td><span class="badge ' + escapeHtml(meta.cls) + '">' + escapeHtml(meta.label) + '</span></td>' +
+      '<td><span class="branch" title="' + escapeAttribute(task.branch || '') + '">' + escapeHtml(task.branch || '-') + '</span></td>' +
+      '<td>' + pr + '</td>' +
+      '<td>' + escapeHtml(formatTime(task.started)) + '</td>' +
+    '</tr>';
+  }
+
+  function logClass(line) {
+    if (/error|fail|stderr|错误|失败/i.test(line)) return 'err';
+    if (/warn|warning|警告/i.test(line)) return 'warn';
+    return '';
+  }
+
+  function formatTime(value) {
+    if (!value) return '-';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleTimeString('zh-CN', { hour12: false });
+  }
+
+  function clamp(value, min, max) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return min;
+    return Math.max(min, Math.min(max, Math.round(number)));
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  }
+
+  function escapeAttribute(value) {
+    return escapeHtml(value).replace(/`/g, '&#96;');
+  }
+</script>
+</body>
+</html>
