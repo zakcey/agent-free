@@ -1,9 +1,0 @@
-$c = Get-PSDrive C
-$freeGB = [math]::Round($c.Free / 1GB, 1)
-$usedGB = [math]::Round($c.Used / 1GB, 1)
-$totalGB = $freeGB + $usedGB
-$pct = [math]::Round(($usedGB / $totalGB) * 100, 0)
-Write-Output "FREE=$freeGB"
-Write-Output "USED=$usedGB"
-Write-Output "TOTAL=$totalGB"
-Write-Output "PCT=$pct"
