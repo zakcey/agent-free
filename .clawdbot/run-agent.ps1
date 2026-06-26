@@ -8,7 +8,8 @@ param(
     [string]$Agent = "codex",
     [string]$RepoUrl = "",          # Git URL for target project repo
     [string]$RepoName = "",         # Short name, derived from URL if blank
-    [switch]$Manual = $false        # Manual mode: prepare workspace only, user runs Codex in VSCode
+    [switch]$Manual = $false,       # Manual mode: prepare workspace only, user runs Codex in VSCode
+    [switch]$Preview = $true        # Auto-open preview in browser for HTML files after agent runs
 )
 
 $ErrorActionPreference = "Continue"
@@ -150,6 +151,8 @@ DELIVERABLES:
 
 CONSTRAINTS:
 - Focus on the task only
+- Output will be auto-previewed in browser via file:// — polish the UI
+- Skip Playwright/E2E tests unless explicitly asked — just write clean working code
 - If blocked, explain and exit cleanly
 "@
 
@@ -167,6 +170,19 @@ if ($Manual) {
 }
 Write-Host ""
 
+# 6. Auto-preview: open in browser if HTML
+$previewUrl = $null
+if ($Preview -and (-not $Manual)) {
+    $htmlFiles = Get-ChildItem $WorktreeDir -Filter "*.html" -File | Where-Object { $_.Name -ne "index.html" -or (Get-ChildItem $WorktreeDir -Filter "*.html" -File).Count -eq 1 }
+    if ($htmlFiles) {
+        $previewFile = $htmlFiles[0].FullName
+        Write-Host ""
+        Write-Host "[PREVIEW] Opening in browser..." -ForegroundColor Green
+        Start-Process $previewFile
+        $previewUrl = "file:///$($previewFile -replace '\\', '/')"
+    }
+}
+
 # Sync to canvas dashboard
 $CanvasDataPath = "$env:USERPROFILE\.openclaw\canvas\agent-swarm-data.json"
 try {
@@ -178,11 +194,12 @@ try {
 & "$ScriptDir\update-dashboard.ps1" 2>$null
 
 return @{
-    TaskName = $TaskName
-    Worktree = $WorktreeDir
-    Branch   = $Branch
-    Prompt   = $PROMPT
-    Stack    = $stackStr
-    RepoName = $RepoName
-    Manual   = $Manual
+    TaskName   = $TaskName
+    Worktree   = $WorktreeDir
+    Branch     = $Branch
+    Prompt     = $PROMPT
+    Stack      = $stackStr
+    RepoName   = $RepoName
+    Manual     = $Manual
+    PreviewUrl = $previewUrl
 }
