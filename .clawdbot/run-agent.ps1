@@ -7,7 +7,8 @@ param(
     [string]$Base = "master",
     [string]$Agent = "codex",
     [string]$RepoUrl = "",          # Git URL for target project repo
-    [string]$RepoName = ""          # Short name, derived from URL if blank
+    [string]$RepoName = "",         # Short name, derived from URL if blank
+    [switch]$Manual = $false        # Manual mode: prepare workspace only, user runs Codex in VSCode
 )
 
 $ErrorActionPreference = "Continue"
@@ -157,6 +158,13 @@ Write-Host ""
 Write-Host "=== Agent Ready ===" -ForegroundColor Cyan
 Write-Host "Worktree: $WorktreeDir"
 Write-Host "Branch:   $Branch"
+if ($Manual) {
+    Write-Host ""
+    Write-Host "MANUAL MODE — Open in VSCode:" -ForegroundColor Green
+    Write-Host "  code $WorktreeDir"
+    Write-Host ""
+    Write-Host "Use Codex sidebar to write code, then tell me 'done' to continue PR flow."
+}
 Write-Host ""
 
 # Sync to canvas dashboard
@@ -176,4 +184,5 @@ return @{
     Prompt   = $PROMPT
     Stack    = $stackStr
     RepoName = $RepoName
+    Manual   = $Manual
 }
