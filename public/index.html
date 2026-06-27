@@ -3,394 +3,741 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agent Free 控制台</title>
+<title>Agent Free Dashboard</title>
 <style>
   :root {
     --bg: #0d1117;
     --panel: #161b22;
+    --panel-2: #0f151e;
     --border: #30363d;
-    --border-s: #21262d;
+    --soft: #21262d;
     --text: #c9d1d9;
     --muted: #8b949e;
-    --dim: #484f58;
+    --dim: #6e7681;
     --blue: #58a6ff;
-    --blue2: #1f6feb;
+    --blue-2: #1f6feb;
     --green: #3fb950;
     --yellow: #d29922;
     --red: #f85149;
-    --purple: #bc8cff;
+    --violet: #a371f7;
+    --cyan: #39c5cf;
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;padding:20px 24px;min-height:100vh}
-  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-  button{cursor:pointer;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-size:13px;padding:6px 14px;transition:all .15s;font-family:inherit}
-  button:hover{border-color:var(--blue);color:var(--blue)}
-  button.primary{background:var(--blue2);border-color:var(--blue2);color:#fff}
-  button.primary:hover{background:#388bfd}
-  button.danger{border-color:var(--red);color:var(--red)}
-  button.danger:hover{background:#490202}
-  button.sm{font-size:11px;padding:3px 10px}
-  select,input,textarea{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px 12px;font-size:13px;font-family:inherit;width:100%}
-  select:focus,input:focus,textarea:focus{border-color:var(--blue);outline:none}
-  textarea{resize:vertical;min-height:70px}
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    letter-spacing: 0;
+  }
+  button, input, textarea, select { font: inherit; }
+  button {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+    min-height: 34px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--blue); color: var(--blue); }
+  button.primary { background: var(--blue-2); border-color: var(--blue-2); color: white; }
+  button.primary:hover { background: #388bfd; color: white; }
+  button.danger { color: var(--red); border-color: rgba(248, 81, 73, .55); }
+  button.danger:hover { background: rgba(248, 81, 73, .12); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  input, textarea, select {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #0b1017;
+    color: var(--text);
+    padding: 9px 11px;
+    outline: none;
+  }
+  textarea { min-height: 98px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(88,166,255,.12); }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
 
-  .shell{max-width:1480px;margin:0 auto}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-  h1{color:var(--blue);font-size:22px}
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
-  .chip{border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--muted);padding:4px 10px;font-size:12px}
-  .chip strong{color:var(--green)}
-  .chip .err{color:var(--red)}
+  .shell { width: min(1520px, calc(100vw - 32px)); margin: 0 auto; padding: 20px 0 26px; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .brand { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  h1 { margin: 0; color: var(--blue); font-size: 22px; line-height: 1.2; }
+  .subtitle { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted);
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(63,185,80,.65); }
+  .dot.warn { background: var(--yellow); box-shadow: 0 0 12px rgba(210,153,34,.5); }
+  .dot.bad { background: var(--red); box-shadow: 0 0 12px rgba(248,81,73,.5); }
 
-  .pipeline{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:4px}
-  .pipeline>*{min-width:100px}
-  .stage{min-height:84px;border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:12px;display:flex;flex-direction:column;justify-content:center;gap:3px}
-  .stage-num{color:var(--dim);font:11px Consolas,monospace}
-  .stage-title{color:var(--text);font-size:14px;font-weight:700}
-  .stage-key{color:var(--muted);font-size:10px;text-transform:uppercase}
-  .stage.done{border-color:#238636;background:#0d1a12}.stage.done .stage-title{color:var(--green)}
-  .stage.active{border-color:var(--blue2);background:#0d1524;box-shadow:0 0 0 1px rgba(31,111,235,.25)}.stage.active .stage-title{color:var(--blue)}
+  .pipeline {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(118px, 1fr));
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+  }
+  .stage {
+    min-height: 82px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    padding: 12px;
+    display: grid;
+    gap: 4px;
+    align-content: center;
+  }
+  .stage-index { color: var(--dim); font: 11px/1.2 Consolas, monospace; }
+  .stage-title { color: var(--text); font-size: 14px; font-weight: 700; }
+  .stage-key { color: var(--muted); font-size: 11px; }
+  .stage.done { border-color: rgba(63,185,80,.7); background: #0d1a12; }
+  .stage.done .stage-title { color: var(--green); }
+  .stage.active { border-color: var(--blue-2); background: #0d1524; box-shadow: inset 0 0 0 1px rgba(31,111,235,.28); }
+  .stage.active .stage-title { color: var(--blue); }
 
-  .main-grid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;align-items:start}
-  .panel{border:1px solid var(--border);border-radius:8px;background:var(--panel);overflow:hidden}
-  .panel-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:10px 14px;min-height:44px}
-  .panel-hd h2{color:var(--blue);font-size:14px;font-weight:700}
-  .badge-count{min-width:22px;border-radius:99px;background:var(--blue2);color:#fff;text-align:center;padding:2px 8px;font-size:11px}
-  .table-wrap{overflow-x:auto}
-  table{width:100%;min-width:880px;border-collapse:collapse}
-  th,td{padding:10px 12px;border-bottom:1px solid var(--border-s);text-align:left;font-size:12px;vertical-align:top}
-  th{color:var(--muted);font-size:11px;font-weight:650;text-transform:uppercase}
-  tr:last-child td{border-bottom:0}
-  tr:hover{background:rgba(255,255,255,.02)}
-  .task-name{color:var(--text);font-weight:700}
-  .task-desc{max-width:420px;color:var(--muted);font-size:11px;line-height:1.4;margin-top:2px}
-  .branch{display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;border-radius:4px;background:#1a1f2d;color:var(--blue);padding:2px 6px;font:11px Consolas,monospace;white-space:nowrap}
-  .badge{display:inline-flex;align-items:center;border-radius:4px;padding:2px 7px;font-size:11px;font-weight:700;white-space:nowrap}
-  .badge.running,.badge.codex,.badge.coding,.badge.committing,.badge.spawn,.badge.spawned{background:#0d419d;color:#79c0ff}
-  .badge.pr,.badge.pr_created{background:#15335b;color:#79c0ff}
-  .badge.check,.badge.checks,.badge.testing{background:#2b2d0d;color:var(--yellow)}
-  .badge.review,.badge.reviewed{background:#2d1a5e;color:var(--purple)}
-  .badge.done,.badge.completed{background:#0d3330;color:var(--green)}
-  .badge.failed{background:#490202;color:var(--red)}
-  .badge.queued,.badge.pending,.badge.unknown{background:#21262d;color:var(--muted)}
-  .actions-col{white-space:nowrap}.actions-col button{margin-right:3px}
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 14px; align-items: start; }
+  .panel { border: 1px solid var(--border); border-radius: 8px; background: var(--panel); overflow: hidden; }
+  .panel-head {
+    min-height: 45px;
+    padding: 10px 13px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-head h2 { margin: 0; color: var(--blue); font-size: 14px; }
+  .panel-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .count { min-width: 26px; border-radius: 999px; background: var(--blue-2); color: white; text-align: center; padding: 2px 8px; font-size: 11px; }
 
-  .prog-card{padding:12px 14px;margin-bottom:16px}
-  .prog-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
-  .prog-stage{color:var(--blue);font-size:13px;font-weight:700}
-  .prog-task{color:var(--muted);font-size:11px;margin-top:2px}
-  .prog-pct{color:var(--blue);font-size:24px;font-weight:800;line-height:1}
-  .prog-bar{height:8px;border-radius:99px;background:#21262d;margin-bottom:8px;overflow:hidden}
-  .prog-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--blue2),var(--blue));transition:width .35s}
-  .prog-msg{color:var(--muted);font-size:12px;line-height:1.45}
-  .log-console{height:380px;overflow-y:auto;background:#090d13;color:#7ee787;padding:12px;font:11px/1.5 Consolas,"Cascadia Code",monospace;white-space:pre-wrap;word-break:break-word}
-  .log-line.warn{color:var(--yellow)}.log-line.err{color:var(--red)}.log-line.dim{color:var(--dim)}
-  .empty-state{color:var(--dim);padding:32px 16px;text-align:center;font-size:13px}
-  .refreshed{margin-top:14px;color:var(--dim);font-size:11px;text-align:right}
+  .task-list { display: grid; gap: 8px; padding: 10px; }
+  .task-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    border: 1px solid var(--soft);
+    border-radius: 8px;
+    background: var(--panel-2);
+    padding: 12px;
+  }
+  .task-card:hover { border-color: rgba(88,166,255,.45); }
+  .task-main { min-width: 0; display: grid; gap: 7px; }
+  .task-title-row { display: flex; gap: 8px; align-items: center; min-width: 0; flex-wrap: wrap; }
+  .task-name { font-weight: 750; color: #f0f6fc; overflow-wrap: anywhere; }
+  .task-desc { color: var(--muted); font-size: 12px; line-height: 1.45; max-width: 900px; overflow-wrap: anywhere; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .branch, .pill {
+    border: 1px solid var(--soft);
+    border-radius: 5px;
+    background: #111827;
+    color: var(--muted);
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+  .branch { color: var(--blue); font-family: Consolas, "Cascadia Code", monospace; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge {
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .badge.define, .badge.queued, .badge.pending, .badge.unknown { background: #21262d; color: var(--muted); }
+  .badge.spawn, .badge.spawned, .badge.running, .badge.codex, .badge.coding, .badge.committing { background: #0d419d; color: #79c0ff; }
+  .badge.pr, .badge.pr_created { background: #15335b; color: #79c0ff; }
+  .badge.check, .badge.checks, .badge.testing { background: #2b2d0d; color: var(--yellow); }
+  .badge.review, .badge.reviewed { background: #2d1a5e; color: var(--violet); }
+  .badge.done, .badge.completed { background: #0d3330; color: var(--green); }
+  .badge.failed { background: #490202; color: var(--red); }
+  .task-actions { display: flex; gap: 6px; align-items: flex-start; justify-content: flex-end; flex-wrap: wrap; max-width: 280px; }
+  .task-actions button { min-height: 30px; padding: 0 9px; font-size: 12px; }
 
-  /* Modal */
-  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
-  .modal-bg.on{display:flex}
-  .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:min(520px,94vw);max-height:90vh;overflow-y:auto;padding:20px 22px}
-  .modal h3{color:var(--blue);margin-bottom:14px;font-size:16px}
-  .modal label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px;margin-top:12px}
-  .modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .progress-panel { padding: 13px; display: grid; gap: 10px; margin-bottom: 14px; }
+  .progress-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .progress-stage { color: var(--blue); font-weight: 800; font-size: 13px; }
+  .progress-task { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+  .progress-pct { color: var(--blue); font-size: 28px; line-height: 1; font-weight: 900; }
+  .bar { height: 8px; border-radius: 999px; background: var(--soft); overflow: hidden; }
+  .fill { height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, var(--blue-2), var(--cyan)); transition: width .25s ease; }
+  .progress-msg { color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
 
-  /* Detail */
-  .detail-view{display:none}.detail-view.on{display:block}
-  .detail-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-  .detail-back{cursor:pointer;color:var(--muted);font-size:12px}.detail-back:hover{color:var(--blue)}
-  .detail-log-h{height:480px}
+  .log-console {
+    height: 362px;
+    overflow: auto;
+    background: #090d13;
+    color: #7ee787;
+    padding: 12px;
+    font: 11px/1.55 Consolas, "Cascadia Code", monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .log-line.err { color: var(--red); }
+  .log-line.warn { color: var(--yellow); }
+  .log-line.dim { color: var(--dim); }
+  .empty { padding: 38px 16px; color: var(--dim); text-align: center; font-size: 13px; }
+  .footer { margin-top: 12px; color: var(--dim); text-align: right; font-size: 11px; }
 
-  /* Toast */
-  .toast{position:fixed;bottom:24px;right:24px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:13px;z-index:200;opacity:0;transition:opacity .3s;pointer-events:none}
-  .toast.show{opacity:1}.toast.ok{border-color:var(--green);color:var(--green)}.toast.err{border-color:var(--red);color:var(--red)}
+  .detail { display: none; }
+  .detail.on { display: block; }
+  .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .detail-log { height: 500px; }
+  .detail-body { padding: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+  .field { min-width: 0; }
+  .label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+  .value { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
 
-  @media(max-width:1024px){.main-grid{grid-template-columns:1fr}.log-console{height:280px}}
-  @media(max-width:640px){body{padding:12px}h1{font-size:18px}}
+  .modal-bg { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(1, 4, 9, .72); z-index: 50; padding: 16px; }
+  .modal-bg.on { display: flex; }
+  .modal { width: min(560px, 100%); border: 1px solid var(--border); border-radius: 8px; background: var(--panel); box-shadow: 0 20px 70px rgba(0,0,0,.45); }
+  .modal-head { padding: 15px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h3 { margin: 0; color: var(--blue); font-size: 15px; }
+  .modal-body { padding: 14px 16px 16px; display: grid; gap: 11px; }
+  .form-row { display: grid; gap: 5px; }
+  .form-row label { color: var(--muted); font-size: 12px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 5px; }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 70;
+    max-width: min(520px, calc(100vw - 40px));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    padding: 10px 14px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    font-size: 13px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.ok { border-color: rgba(63,185,80,.7); color: var(--green); }
+  .toast.err { border-color: rgba(248,81,73,.7); color: var(--red); }
+
+  @media (max-width: 1050px) {
+    .layout { grid-template-columns: 1fr; }
+    .log-console { height: 280px; }
+  }
+  @media (max-width: 720px) {
+    .shell { width: min(100vw - 20px, 1520px); padding-top: 12px; }
+    .topbar { align-items: flex-start; }
+    .task-card { grid-template-columns: 1fr; }
+    .task-actions { justify-content: flex-start; max-width: none; }
+    .detail-body { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 <main class="shell">
-
-<div class="topbar">
-<h1>🤖 Agent Free 控制台</h1>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-  <div class="chips">
-    <span class="chip">API <strong id="api-status">连接中</strong></span>
-    <span class="chip">轮询 <strong>3s</strong></span>
-    <span class="chip">运行中 <strong id="r-count">0</strong></span>
-    <span class="chip">排队 <strong id="q-count">0</strong></span>
-  </div>
-  <button id="btn-new" class="primary">＋ 新建任务</button>
-</div>
-</div>
-
-<section class="pipeline" id="pipeline"></section>
-<div class="toast" id="toast"></div>
-
-<div class="main-grid" id="main-view">
-  <div class="panel">
-    <div class="panel-hd">
-      <h2>任务队列</h2>
-      <div style="display:flex;gap:8px;align-items:center">
-        <select id="filter" style="font-size:11px;padding:4px 8px;width:auto">
-          <option value="all">全部</option><option value="active">活跃中</option>
-          <option value="queued">排队中</option><option value="running">运行中</option>
-          <option value="pr_created">PR 已创建</option>
-          <option value="done">已完成</option><option value="failed">失败</option>
-        </select>
-        <span class="badge-count" id="task-count">0</span>
+  <section id="main">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Agent Free Dashboard</h1>
+        <div class="subtitle" id="env-line">FastAPI + WebSocket control plane on port 3100</div>
       </div>
-    </div>
-    <div class="table-wrap" id="task-table"></div>
-  </div>
-
-  <aside>
-    <section class="panel prog-card">
-      <div class="prog-top">
-        <div><div class="prog-stage" id="prog-stage">无运行中任务</div><div class="prog-task" id="prog-task">—</div></div>
-        <div class="prog-pct" id="prog-pct">0%</div>
+      <div class="top-actions">
+        <div class="chips">
+          <span class="chip"><span class="dot warn" id="socket-dot"></span><span id="socket-text">Connecting</span></span>
+          <span class="chip">Active <strong id="active-count">0</strong></span>
+          <span class="chip">Queued <strong id="queued-count">0</strong></span>
+          <span class="chip">Done <strong id="done-count">0</strong></span>
+        </div>
+        <button class="primary" id="new-task">New Task</button>
       </div>
-      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
-      <div class="prog-msg" id="prog-msg">暂无活跃进度。</div>
-    </section>
-    <section class="panel">
-      <div class="panel-hd"><h2>实时日志</h2><span class="badge-count" id="log-count">0</span></div>
-      <div class="log-console" id="log-console"><span class="log-line dim">等待 Codex 输出…</span></div>
-    </section>
-  </aside>
-</div>
+    </header>
 
-<div class="detail-view" id="detail-view">
-  <div class="detail-hdr">
-    <span class="detail-back" id="detail-back">← 返回任务列表</span>
-    <div id="detail-actions"></div>
-  </div>
-  <div class="panel" style="margin-bottom:12px">
-    <div class="panel-hd"><h2 id="detail-title">任务详情</h2></div>
-    <div style="padding:14px" id="detail-info"></div>
-  </div>
-  <section class="panel">
-    <div class="panel-hd"><h2>完整日志</h2></div>
-    <div class="log-console detail-log-h" id="detail-log"><span class="log-line dim">加载中…</span></div>
+    <section class="pipeline" id="pipeline"></section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Task Queue</h2>
+          <div class="panel-tools">
+            <select id="filter" style="width: 140px; min-height: 30px; padding: 4px 8px; font-size: 12px;">
+              <option value="all">All tasks</option>
+              <option value="active">Active</option>
+              <option value="queued">Queued</option>
+              <option value="running">Running</option>
+              <option value="pr_created">PR created</option>
+              <option value="done">Done</option>
+              <option value="failed">Failed</option>
+            </select>
+            <button id="refresh-now">Refresh</button>
+            <span class="count" id="task-count">0</span>
+          </div>
+        </div>
+        <div class="task-list" id="task-list"></div>
+      </div>
+
+      <aside>
+        <section class="panel progress-panel">
+          <div class="progress-top">
+            <div>
+              <div class="progress-stage" id="progress-stage">Idle</div>
+              <div class="progress-task" id="progress-task">No active task</div>
+            </div>
+            <div class="progress-pct" id="progress-pct">0%</div>
+          </div>
+          <div class="bar"><div class="fill" id="progress-fill"></div></div>
+          <div class="progress-msg" id="progress-msg">Waiting for Codex progress output.</div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Live Logs</h2>
+            <span class="count" id="log-count">0</span>
+          </div>
+          <div class="log-console" id="live-log"><span class="log-line dim">Waiting for .agent-logs output.</span></div>
+        </section>
+      </aside>
+    </section>
+    <div class="footer" id="updated-at">Not loaded</div>
   </section>
-</div>
 
-<div class="refreshed" id="refreshed">加载中…</div>
+  <section class="detail" id="detail">
+    <div class="detail-head">
+      <button id="back">Back</button>
+      <div id="detail-actions" class="task-actions"></div>
+    </div>
+    <div class="panel" style="margin-bottom: 12px;">
+      <div class="panel-head"><h2 id="detail-title">Task Detail</h2></div>
+      <div class="detail-body" id="detail-info"></div>
+    </div>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Full Log</h2>
+        <span class="count" id="detail-log-count">0</span>
+      </div>
+      <div class="log-console detail-log" id="detail-log"><span class="log-line dim">Loading log.</span></div>
+    </section>
+  </section>
 </main>
 
-<!-- New Task Modal -->
-<div class="modal-bg" id="modal-new">
-<div class="modal">
-<h3>＋ 新建编码任务</h3>
-<label for="f-task">任务名称</label>
-<input id="f-task" placeholder="e.g. add-login-page" maxlength="60">
-<label for="f-desc">任务描述</label>
-<textarea id="f-desc" placeholder="描述要做什么… (e.g. 用 Python 写一个登录页面，支持用户名密码校验)"></textarea>
-<label for="f-repo">目标仓库 URL（可选）</label>
-<input id="f-repo" placeholder="https://gitee.com/user/repo.git">
-<label for="f-preview">自动预览 HTML</label>
-<select id="f-preview"><option value="1">是</option><option value="0">否</option></select>
-<div class="modal-btns">
-  <button id="btn-cancel">取消</button>
-  <button id="btn-create" class="primary">创建并启动</button>
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Create Coding Task</h3>
+      <button id="close-modal" aria-label="Close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="task-name">Task name</label>
+        <input id="task-name" placeholder="fastapi-dashboard" maxlength="80">
+      </div>
+      <div class="form-row">
+        <label for="task-desc">Description</label>
+        <textarea id="task-desc" placeholder="Describe the change for the coding agent."></textarea>
+      </div>
+      <div class="form-row">
+        <label for="repo-url">Repository URL</label>
+        <input id="repo-url" placeholder="https://gitee.com/microscopic-marveler/openclaw-big.git">
+      </div>
+      <div class="form-row">
+        <label for="agent">Agent</label>
+        <select id="agent">
+          <option value="codex">codex</option>
+          <option value="claude">claude</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-create">Cancel</button>
+        <button id="create-task" class="primary">Create and Run</button>
+      </div>
+    </div>
+  </div>
 </div>
-</div>
-</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-let tasks=[], detailId=null;
+const state = {
+  tasks: [],
+  ws: null,
+  selectedId: null,
+  reconnectTimer: null,
+  pollTimer: null,
+  env: null
+};
 
-const stages=[
-  {key:'define',title:'定义需求'},{key:'spawn',title:'生成环境'},
-  {key:'codex',title:'Codex 编码'},{key:'pr',title:'创建 PR'},
-  {key:'check',title:'自动检查'},{key:'review',title:'人工审查'},{key:'done',title:'完成'}
+const stages = [
+  ["define", "Define", "Requirement"],
+  ["spawn", "Spawn", "Worktree"],
+  ["codex", "Codex", "Coding"],
+  ["pr", "PR", "Create pull request"],
+  ["check", "Check", "Automated checks"],
+  ["review", "Review", "DoD review"],
+  ["done", "Done", "Cleanup"]
 ];
-const si={}; stages.forEach((s,i)=>si[s.key]=i);
-
-const ss={
-  queued:'define',pending:'define',defined:'define',
-  spawn:'spawn',spawned:'spawn',
-  running:'codex',codex:'codex',coding:'codex',committing:'codex',
-  pr:'pr',pr_created:'pr',
-  check:'check',checks:'check',testing:'check',
-  review:'review',reviewed:'review',
-  done:'done',completed:'done',failed:'codex'
+const stageIndex = Object.fromEntries(stages.map((s, i) => [s[0], i]));
+const statusStage = {
+  queued: "define", pending: "define", defined: "define",
+  spawn: "spawn", spawned: "spawn",
+  running: "codex", codex: "codex", coding: "codex", committing: "codex",
+  pr: "pr", pr_created: "pr",
+  check: "check", checks: "check", testing: "check",
+  review: "review", reviewed: "review",
+  done: "done", completed: "done",
+  failed: "codex"
 };
-const sl={
-  queued:'排队中',pending:'待处理',defined:'已定义',
-  spawn:'生成中',spawned:'已生成',
-  running:'运行中',codex:'编码中',coding:'编码中',committing:'提交中',
-  pr:'PR中',pr_created:'PR已创建',
-  check:'检查中',checks:'检查中',testing:'测试中',
-  review:'审查中',reviewed:'已审查',
-  done:'已完成',completed:'已完成',failed:'失败',unknown:'未知'
+const statusLabel = {
+  queued: "Queued", pending: "Pending", defined: "Defined",
+  spawn: "Spawning", spawned: "Spawned",
+  running: "Running", codex: "Coding", coding: "Coding", committing: "Committing",
+  pr: "PR", pr_created: "PR created",
+  check: "Checking", checks: "Checking", testing: "Testing",
+  review: "Review", reviewed: "Reviewed",
+  done: "Done", completed: "Done", failed: "Failed", unknown: "Unknown"
 };
-const ac=new Set(['running','spawn','spawned','codex','coding','committing','pr','pr_created','check','checks','testing','review']);
+const activeStatuses = new Set(["spawn", "spawned", "running", "codex", "coding", "committing", "pr", "pr_created", "check", "checks", "testing", "review"]);
 
-function N(v){return String(v||'').trim().toLowerCase().replace(/[\s-]+/g,'_')}
-function E(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
-function EA(v){return E(v).replace(/`/g,'&#96;')}
-function T(v){if(!v)return'-';const d=new Date(v);if(Number.isNaN(d.getTime()))return String(v);return d.toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}
-function CL(v){const n=Number(v);return Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):0}
-function logCls(l){if(/error|fail|stderr|exception|错误|失败|异常/i.test(l))return'err';if(/warn|warning|警告/i.test(l))return'warn';return''}
+const $ = (id) => document.getElementById(id);
+const norm = (value) => String(value || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const attr = (value) => esc(value).replace(/`/g, "&#96;");
+const pct = (value) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
+};
+const fmtTime = (value) => {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+};
 
-// init
-renderPipe(0);
-refresh();
-setInterval(refresh,3000);
+renderPipeline(0);
+connectSocket();
+loadEnv();
+loadSnapshot();
 
-async function refresh(){
-  try{
-    const r=await fetch('/api/tasks',{cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const d=await r.json();
-    tasks=Array.isArray(d.tasks)?d.tasks:[];
-    document.getElementById('api-status').textContent='在线';
-    document.getElementById('api-status').classList.remove('err');
-    if(!detailId)renderMain(d.updatedAt); else refreshDetail();
-  }catch(e){
-    document.getElementById('api-status').textContent='离线';
-    document.getElementById('api-status').classList.add('err');
-    document.getElementById('refreshed').textContent='API 错误: '+e.message;
+function connectSocket() {
+  if (state.ws && [WebSocket.OPEN, WebSocket.CONNECTING].includes(state.ws.readyState)) return;
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  state.ws = ws;
+  setSocketState("connecting");
+  ws.onopen = () => {
+    setSocketState("online");
+    stopPolling();
+    ws.send("ping");
+  };
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+    if (data.type === "snapshot") applySnapshot(data);
+  };
+  ws.onclose = () => {
+    setSocketState("offline");
+    startPolling();
+    clearTimeout(state.reconnectTimer);
+    state.reconnectTimer = setTimeout(connectSocket, 1800);
+  };
+  ws.onerror = () => setSocketState("offline");
+}
+
+function startPolling() {
+  if (state.pollTimer) return;
+  state.pollTimer = setInterval(loadSnapshot, 3000);
+}
+function stopPolling() {
+  clearInterval(state.pollTimer);
+  state.pollTimer = null;
+}
+function setSocketState(mode) {
+  const dot = $("socket-dot");
+  const text = $("socket-text");
+  dot.className = "dot";
+  if (mode === "online") text.textContent = "WebSocket live";
+  else if (mode === "connecting") { text.textContent = "Connecting"; dot.classList.add("warn"); }
+  else { text.textContent = "REST fallback"; dot.classList.add("bad"); }
+}
+
+async function loadEnv() {
+  try {
+    const env = await api("/api/env");
+    state.env = env;
+    $("env-line").textContent = `${env.giteeOwner}/${env.giteeRepo} · ${env.runner}`;
+  } catch {
+    $("env-line").textContent = "FastAPI + WebSocket control plane on port 3100";
   }
 }
 
-function renderMain(tsUpdated){
-  const rt=getRunning();
-  renderPipe(getStage());
-  renderProg(rt);
-  renderLogs(rt);
-  renderTable();
-  document.getElementById('task-count').textContent=tasks.length;
-  document.getElementById('r-count').textContent=tasks.filter(t=>ac.has(N(t.status))).length;
-  document.getElementById('q-count').textContent=tasks.filter(t=>['queued','pending','defined'].includes(N(t.status))).length;
-  document.getElementById('refreshed').textContent='更新于 '+T(tsUpdated)+' · 每 3 秒轮询';
+async function loadSnapshot() {
+  try {
+    applySnapshot(await api("/api/tasks"));
+  } catch (error) {
+    $("updated-at").textContent = `Load failed: ${error.message}`;
+  }
 }
 
-function getRunning(){
-  return tasks.find(t=>N(t.status)==='running')
-    ||tasks.find(t=>ac.has(N(t.status)))
-    ||tasks.find(t=>{const p=Number((t.progress||{}).percent);return Number.isFinite(p)&&p>0&&p<100;})
-    ||null;
-}
-function getStage(){
-  const rt=getRunning();
-  if(rt)return si[ss[N((rt.progress||{}).stage)]||ss[N(rt.status)]||'define']||0;
-  return tasks.reduce((mx,t)=>Math.max(mx,si[ss[N(t.status)]||'define']||0),0);
-}
-function renderPipe(cur){
-  document.getElementById('pipeline').innerHTML=stages.map((s,i)=>
-    `<div class="stage ${i<cur?'done':i===cur?'active':''}"><div class="stage-num">${String(i+1).padStart(2,'0')}</div><div class="stage-title">${E(s.title)}</div><div class="stage-key">${E(s.key)}</div></div>`
-  ).join('');
-}
-function renderProg(task){
-  const p=task&&task.progress?task.progress:{};
-  const pct=task?CL(p.percent):0;
-  const st=p.stage?sl[N(p.stage)]||p.stage:(task?sl[N(task.status)]||task.status:'无运行中任务');
-  const nm=task?task.task||task.id||'未命名':'等待 Codex 活动。';
-  const msg=p.message||(task?task.description||'…':'暂无活跃进度。');
-  document.getElementById('prog-stage').textContent=st;
-  document.getElementById('prog-task').textContent=nm;
-  document.getElementById('prog-pct').textContent=pct+'%';
-  document.getElementById('prog-fill').style.width=pct+'%';
-  document.getElementById('prog-msg').textContent=msg;
-}
-function renderLogs(task){
-  const lines=task&&task.progress&&Array.isArray(task.progress.logLines)?task.progress.logLines.slice(-40):[];
-  const el=document.getElementById('log-console');
-  document.getElementById('log-count').textContent=lines.length;
-  if(!lines.length){el.innerHTML='<span class="log-line dim">暂无最近的 Codex 输出。</span>';return}
-  el.innerHTML=lines.map(l=>`<span class="log-line ${logCls(l)}">${E(l)}</span>`).join('\n');
-  el.scrollTop=el.scrollHeight;
-}
-function renderTable(){
-  const fv=document.getElementById('filter').value;
-  let ft=tasks;
-  if(fv==='active')ft=tasks.filter(t=>ac.has(N(t.status)));
-  else if(fv!=='all')ft=tasks.filter(t=>N(t.status)===fv);
-  const el=document.getElementById('task-table');
-  if(!ft.length){el.innerHTML=`<div class="empty-state">${tasks.length?'无匹配任务。':'暂无任务。点「＋ 新建任务」开始。'}</div>`;return}
-  el.innerHTML='<table><thead><tr><th>任务</th><th>状态</th><th>分支</th><th>PR</th><th>开始时间</th><th style="width:150px">操作</th></tr></thead><tbody>'
-    +ft.map(row).join('')+'</tbody></table>';
-}
-function row(t){
-  const s=N(t.status)||'unknown';
-  const pr=t.prUrl?`<a href="${EA(t.prUrl)}" target="_blank" rel="noopener">PR #${E(t.pr||'')}</a>`:'<span class="log-line dim">—</span>';
-  let a='';
-  if(s==='failed')a+=`<button class="sm" onclick="F.retry('${EA(t.id)}')">↻ 重试</button>`;
-  if(t.pr&&(s==='pr_created'||s==='pr'||s==='check'||s==='review'))a+=`<button class="sm primary" onclick="F.merge('${EA(t.id)}')">✔ 合并</button>`;
-  if(s==='running'||s==='codex'||s==='coding')a+=`<button class="sm danger" onclick="F.cancel('${EA(t.id)}')">✕ 取消</button>`;
-  a+=`<button class="sm" onclick="F.view('${EA(t.id)}')">📋 详情</button>`;
-  return `<tr><td><div class="task-name">${E(t.task||t.id||'未命名')}</div><div class="task-desc">${E(t.description||'')}</div></td>
-    <td><span class="badge ${s}">${E(sl[s]||s)}</span></td>
-    <td><span class="branch" title="${EA(t.branch||'')}">${E(t.branch||'-')}</span></td>
-    <td>${pr}</td><td>${E(T(t.started))}</td><td class="actions-col">${a}</td></tr>`;
+function applySnapshot(data) {
+  state.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+  renderMain(data.updatedAt);
+  if (state.selectedId) refreshDetail();
 }
 
-// Actions object
-const F={
-  cancel:async(id)=>{if(!confirm(`确定取消 "${id}"？`))return;await F._api('DELETE','/'+id,'已取消')},
-  retry:async(id)=>{if(!confirm('确定重试？'))return;await F._api('POST','/'+id+'/retry','已重新排队')},
-  merge:async(id)=>{if(!confirm('确定合并 PR？'))return;await F._api('POST','/'+id+'/merge','合并完成')},
-  view:async(id)=>{detailId=id;document.getElementById('main-view').style.display='none';document.getElementById('detail-view').classList.add('on');document.getElementById('detail-title').textContent='任务: '+id;refreshDetail()},
-  _api:async(method,path,okMsg)=>{
-    try{const r=await fetch('/api/tasks'+encodeURI(path),{method});const d=await r.json();if(d.ok)toast(okMsg+': '+d.task,'ok');else toast('失败: '+d.error,'err')}catch(e){toast('失败: '+e.message,'err')}
-    setTimeout(refresh,500);
+function renderMain(updatedAt) {
+  const active = state.tasks.filter((t) => activeStatuses.has(norm(t.status)));
+  const queued = state.tasks.filter((t) => ["queued", "pending", "defined"].includes(norm(t.status)));
+  const done = state.tasks.filter((t) => ["done", "completed"].includes(norm(t.status)));
+  $("active-count").textContent = active.length;
+  $("queued-count").textContent = queued.length;
+  $("done-count").textContent = done.length;
+  $("task-count").textContent = state.tasks.length;
+  const current = getCurrentTask();
+  renderPipeline(getCurrentStage(current));
+  renderProgress(current);
+  renderLiveLog(current);
+  renderTasks();
+  $("updated-at").textContent = `Updated ${fmtTime(updatedAt)} · ${state.ws && state.ws.readyState === WebSocket.OPEN ? "WebSocket" : "REST polling"}`;
+}
+
+function getCurrentTask() {
+  return state.tasks.find((t) => ["running", "codex", "coding", "committing"].includes(norm(t.status)))
+    || state.tasks.find((t) => activeStatuses.has(norm(t.status)))
+    || state.tasks.find((t) => {
+      const p = pct((t.progress || {}).percent);
+      return p > 0 && p < 100;
+    })
+    || null;
+}
+
+function getCurrentStage(task) {
+  if (task) {
+    const progressStage = norm((task.progress || {}).stage);
+    return stageIndex[statusStage[progressStage] || progressStage || statusStage[norm(task.status)] || "define"] || 0;
+  }
+  return state.tasks.reduce((max, t) => Math.max(max, stageIndex[statusStage[norm(t.status)] || "define"] || 0), 0);
+}
+
+function renderPipeline(current) {
+  $("pipeline").innerHTML = stages.map(([key, title, caption], index) => {
+    const cls = index < current ? "done" : index === current ? "active" : "";
+    return `<div class="stage ${cls}">
+      <div class="stage-index">${String(index + 1).padStart(2, "0")}</div>
+      <div class="stage-title">${esc(title)}</div>
+      <div class="stage-key">${esc(caption)}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderProgress(task) {
+  const progress = task && task.progress ? task.progress : {};
+  const amount = task ? pct(progress.percent) : 0;
+  const stage = progress.stage ? statusLabel[norm(progress.stage)] || progress.stage : (task ? statusLabel[norm(task.status)] || task.status : "Idle");
+  $("progress-stage").textContent = stage;
+  $("progress-task").textContent = task ? (task.task || task.id || "Unnamed task") : "No active task";
+  $("progress-pct").textContent = `${amount}%`;
+  $("progress-fill").style.width = `${amount}%`;
+  $("progress-msg").textContent = progress.message || (task ? task.description || "Working" : "Waiting for Codex progress output.");
+}
+
+function renderLiveLog(task) {
+  const lines = task && task.progress && Array.isArray(task.progress.logLines) ? task.progress.logLines.slice(-80) : [];
+  $("log-count").textContent = lines.length;
+  if (!lines.length) {
+    $("live-log").innerHTML = '<span class="log-line dim">Waiting for .agent-logs output.</span>';
+    return;
+  }
+  $("live-log").innerHTML = lines.map(logLine).join("\n");
+  $("live-log").scrollTop = $("live-log").scrollHeight;
+}
+
+function renderTasks() {
+  const filter = $("filter").value;
+  let tasks = state.tasks;
+  if (filter === "active") tasks = tasks.filter((t) => activeStatuses.has(norm(t.status)));
+  else if (filter !== "all") tasks = tasks.filter((t) => norm(t.status) === filter);
+  if (!tasks.length) {
+    $("task-list").innerHTML = `<div class="empty">${state.tasks.length ? "No tasks match the current filter." : "No tasks yet."}</div>`;
+    return;
+  }
+  $("task-list").innerHTML = tasks.map(taskCard).join("");
+}
+
+function taskCard(task) {
+  const id = task.id || task.task || "";
+  const status = norm(task.status) || "unknown";
+  const pr = task.prUrl ? `<a href="${attr(task.prUrl)}" target="_blank" rel="noopener">PR #${esc(task.pr || "")}</a>` : '<span class="pill">No PR</span>';
+  return `<article class="task-card">
+    <div class="task-main">
+      <div class="task-title-row">
+        <span class="task-name">${esc(task.task || id || "Unnamed task")}</span>
+        <span class="badge ${status}">${esc(statusLabel[status] || status)}</span>
+      </div>
+      <div class="task-desc">${esc(task.description || "")}</div>
+      <div class="meta-row">
+        <span class="branch" title="${attr(task.branch || "")}">${esc(task.branch || "-")}</span>
+        <span class="pill">${esc(task.agent || "codex")}</span>
+        <span class="pill">${esc(fmtTime(task.started))}</span>
+        ${pr}
+      </div>
+    </div>
+    <div class="task-actions">${actionButtons(task)}</div>
+  </article>`;
+}
+
+function actionButtons(task) {
+  const id = task.id || task.task || "";
+  const status = norm(task.status);
+  let html = `<button onclick="Actions.view('${attr(id)}')">Logs</button>`;
+  if (status === "failed") html += `<button onclick="Actions.retry('${attr(id)}')">Retry</button>`;
+  if (task.pr && ["pr_created", "pr", "check", "checks", "review", "reviewed"].includes(status)) html += `<button class="primary" onclick="Actions.merge('${attr(id)}')">Merge</button>`;
+  if (["spawn", "spawned", "running", "codex", "coding", "committing"].includes(status)) html += `<button class="danger" onclick="Actions.remove('${attr(id)}')">Cancel</button>`;
+  if (!["spawn", "spawned", "running", "codex", "coding", "committing"].includes(status)) html += `<button class="danger" onclick="Actions.remove('${attr(id)}')">Delete</button>`;
+  return html;
+}
+
+window.Actions = {
+  view(id) {
+    state.selectedId = id;
+    $("main").style.display = "none";
+    $("detail").classList.add("on");
+    $("detail-title").textContent = `Task: ${id}`;
+    refreshDetail();
+  },
+  async remove(id) {
+    if (!confirm(`Remove task "${id}"?`)) return;
+    await mutate(`/api/tasks/${encodeURIComponent(id)}`, { method: "DELETE" }, "Task removed");
+  },
+  async retry(id) {
+    if (!confirm(`Retry task "${id}"?`)) return;
+    await mutate(`/api/tasks/${encodeURIComponent(id)}/retry`, { method: "POST" }, "Task queued for retry");
+  },
+  async merge(id) {
+    if (!confirm(`Merge PR for "${id}"?`)) return;
+    await mutate(`/api/tasks/${encodeURIComponent(id)}/merge`, { method: "POST" }, "Merge completed");
   }
 };
 
-async function refreshDetail(){
-  if(!detailId)return;
-  try{
-    const r=await fetch('/api/tasks/'+encodeURIComponent(detailId)+'/logs',{cache:'no-store'});
-    const d=await r.json();const t=d.task||{};
-    document.getElementById('detail-info').innerHTML=`<p><strong>描述:</strong> ${E(t.description||'无')}</p><p><strong>状态:</strong> <span class="badge ${N(t.status)}">${E(sl[N(t.status)]||t.status)}</span></p><p><strong>分支:</strong> <span class="branch">${E(t.branch||'-')}</span></p><p><strong>仓库:</strong> ${E(t.apiOwner||'')}/${E(t.apiRepo||'')}</p><p><strong>开始于:</strong> ${T(t.started)}</p>${t.prUrl?`<p><strong>PR:</strong> <a href="${EA(t.prUrl)}" target="_blank">#${E(t.pr||'')}</a></p>`:''}`;
-    const logs=d.logs||[];
-    const le=document.getElementById('detail-log');
-    if(!logs.length)le.innerHTML='<span class="log-line dim">暂无日志。</span>';
-    else{le.innerHTML=logs.map(l=>`<span class="log-line ${logCls(l)}">${E(l)}</span>`).join('\n');le.scrollTop=le.scrollHeight}
-    // action buttons in detail view
-    const s=N(t.status)||'unknown';
-    let a='';
-    if(s==='failed')a+=`<button class="sm" onclick="F.retry('${EA(detailId)}')">↻ 重试</button>`;
-    if(t.pr&&(s==='pr_created'||s==='pr'||s==='check'||s==='review'))a+=`<button class="sm primary" onclick="F.merge('${EA(detailId)}')">✔ 合并 PR</button>`;
-    if(s==='running'||s==='codex'||s==='coding')a+=`<button class="sm danger" onclick="F.cancel('${EA(detailId)}')">✕ 取消</button>`;
-    document.getElementById('detail-actions').innerHTML=a;
-  }catch(e){document.getElementById('detail-log').innerHTML='<span class="log-line err">加载失败: '+E(e.message)+'</span>'}
+async function refreshDetail() {
+  if (!state.selectedId) return;
+  try {
+    const data = await api(`/api/tasks/${encodeURIComponent(state.selectedId)}/logs`);
+    const task = data.task || {};
+    $("detail-info").innerHTML = [
+      field("Status", `<span class="badge ${norm(task.status)}">${esc(statusLabel[norm(task.status)] || task.status || "Unknown")}</span>`),
+      field("Branch", `<span class="branch">${esc(task.branch || "-")}</span>`),
+      field("Description", esc(task.description || "-")),
+      field("Repository", `${esc(task.apiOwner || "")}/${esc(task.apiRepo || "")}`),
+      field("Started", esc(fmtTime(task.started))),
+      field("Attempts", `${esc(task.attempts || 0)} / ${esc(task.maxAttempts || 3)}`),
+      field("Progress", `${pct((data.progress || {}).percent)}%`),
+      field("PR", task.prUrl ? `<a href="${attr(task.prUrl)}" target="_blank" rel="noopener">#${esc(task.pr || "")}</a>` : "-")
+    ].join("");
+    $("detail-actions").innerHTML = actionButtons(task);
+    const logs = Array.isArray(data.logs) ? data.logs : [];
+    $("detail-log-count").textContent = logs.length;
+    $("detail-log").innerHTML = logs.length ? logs.map(logLine).join("\n") : '<span class="log-line dim">No log lines yet.</span>';
+    $("detail-log").scrollTop = $("detail-log").scrollHeight;
+  } catch (error) {
+    $("detail-log").innerHTML = `<span class="log-line err">${esc(error.message)}</span>`;
+  }
 }
 
-document.getElementById('detail-back').onclick=()=>{detailId=null;document.getElementById('detail-view').classList.remove('on');document.getElementById('main-view').style.display='';refresh()};
-document.getElementById('filter').onchange=renderTable;
+function field(label, value) {
+  return `<div class="field"><div class="label">${esc(label)}</div><div class="value">${value}</div></div>`;
+}
 
-// Modal
-document.getElementById('btn-new').onclick=()=>document.getElementById('modal-new').classList.add('on');
-document.getElementById('btn-cancel').onclick=()=>document.getElementById('modal-new').classList.remove('on');
-document.getElementById('modal-new').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal-new').classList.remove('on')});
-document.getElementById('btn-create').onclick=async function(){
-  console.log('btn-create clicked');
-  const tn=document.getElementById('f-task').value.trim(),td=document.getElementById('f-desc').value.trim();
-  console.log('values:',tn,td);
-  if(!tn||!td){console.log('empty fields');return toast('请填写任务名称和描述','err');}
-  if(!/^[a-zA-Z0-9_\-\u4e00-\u9fff]+$/.test(tn) && !/^[\u4e00-\u9fff]+[\u4e00-\u9fffa-zA-Z0-9_\-]+$/.test(tn)){return toast('任务名只能包含字母、数字、下划线、横线和中文','err');}
-  document.getElementById('modal-new').classList.remove('on');
-  toast('正在启动…','ok');
-  try{
-    const r=await fetch('/api/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:tn,description:td,repoUrl:document.getElementById('f-repo').value.trim()||undefined,preview:document.getElementById('f-preview').value==='1'})});
-    const d=await r.json();
-    console.log('API response:',d);
-    toast(d.ok?`任务 "${d.task}" 已启动！`:'失败: '+d.error,d.ok?'ok':'err');
-  }catch(e){console.error('fetch error:',e);toast('失败: '+e.message,'err')}
-  document.getElementById('f-task').value=document.getElementById('f-desc').value=document.getElementById('f-repo').value='';
-  setTimeout(refresh,800);
-};
+function logLine(line) {
+  const text = String(line || "");
+  const cls = /error|fail|stderr|exception|错误|失败|异常/i.test(text) ? "err" : /warn|warning|警告/i.test(text) ? "warn" : "";
+  return `<span class="log-line ${cls}">${esc(text)}</span>`;
+}
 
-function toast(msg,type){
-  const el=document.getElementById('toast');
-  el.textContent=msg;el.className='toast show '+(type||'ok');
-  clearTimeout(el._t);el._t=setTimeout(()=>el.className='toast',2500);
+async function mutate(url, options, okMessage) {
+  try {
+    const data = await api(url, options);
+    if (data.ok === false) throw new Error(data.error || "Request failed");
+    toast(okMessage, "ok");
+    await loadSnapshot();
+  } catch (error) {
+    toast(error.message, "err");
+  }
+}
+
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    headers: options.body ? { "Content-Type": "application/json", ...(options.headers || {}) } : options.headers,
+    ...options
+  });
+  let data = {};
+  try { data = await response.json(); } catch {}
+  if (!response.ok) throw new Error(data.detail || data.error || `HTTP ${response.status}`);
+  return data;
+}
+
+function toast(message, type = "ok") {
+  const el = $("toast");
+  el.textContent = message;
+  el.className = `toast show ${type}`;
+  clearTimeout(el.timer);
+  el.timer = setTimeout(() => { el.className = "toast"; }, 2600);
+}
+
+$("filter").addEventListener("change", renderTasks);
+$("refresh-now").addEventListener("click", loadSnapshot);
+$("back").addEventListener("click", () => {
+  state.selectedId = null;
+  $("detail").classList.remove("on");
+  $("main").style.display = "";
+});
+$("new-task").addEventListener("click", () => $("modal").classList.add("on"));
+$("close-modal").addEventListener("click", closeModal);
+$("cancel-create").addEventListener("click", closeModal);
+$("modal").addEventListener("click", (event) => { if (event.target === $("modal")) closeModal(); });
+document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeModal(); });
+$("create-task").addEventListener("click", createTask);
+
+function closeModal() {
+  $("modal").classList.remove("on");
+}
+
+async function createTask() {
+  const task = $("task-name").value.trim();
+  const description = $("task-desc").value.trim();
+  if (!task || !description) {
+    toast("Task name and description are required.", "err");
+    return;
+  }
+  $("create-task").disabled = true;
+  try {
+    const payload = {
+      task,
+      description,
+      repoUrl: $("repo-url").value.trim() || undefined,
+      agent: $("agent").value || "codex",
+      preview: true
+    };
+    const data = await api("/api/tasks", { method: "POST", body: JSON.stringify(payload) });
+    toast(`Task "${data.task}" spawned`, "ok");
+    $("task-name").value = "";
+    $("task-desc").value = "";
+    $("repo-url").value = "";
+    closeModal();
+    await loadSnapshot();
+  } catch (error) {
+    toast(error.message, "err");
+  } finally {
+    $("create-task").disabled = false;
+  }
 }
 </script>
 </body>

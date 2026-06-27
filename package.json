@@ -1,15 +1,16 @@
 {
   "name": "openclaw-agent-free",
   "version": "1.0.0",
-  "description": "OpenClaw Agent Free — 一人开发团队工作流编排",
+  "description": "Agent Free dashboard powered by FastAPI and WebSocket updates",
   "scripts": {
-    "start": "node server.js",
-    "test": "echo \"Use .clawdbot/run-agent.ps1 to start tasks\"",
-    "check": "powershell .clawdbot/check-agents.ps1"
+    "start": "python -m uvicorn server:app --host 127.0.0.1 --port 3100",
+    "dev": "python server.py",
+    "test": "python scripts/validate_html.py public/index.html",
+    "check": "powershell .clawdbot/check-agents.ps1",
+    "verify:ui": "node scripts/playwright-verify.js public/index.html"
   },
   "dependencies": {
-    "express": "^4.22.2",
-    "nodemailer": "^6.9.0",
     "playwright": "^1.52.0"
-  }
+  },
+  "devDependencies": {}
 }
